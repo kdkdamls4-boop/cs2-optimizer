@@ -1,0 +1,1110 @@
+{
+  "timestamp": "2026-10-05T18:17:05Z",
+  "total_tests": 188,
+  "passed": 188,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "duration_seconds": 2.586,
+  "success": true,
+  "records": [
+    {
+      "test": "test_f10_01_dxgi_pointer_shape_type_constants (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 12.91,
+      "error": null
+    },
+    {
+      "test": "test_f10_02_cursor_exclusion_from_interpolation (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 7.62,
+      "error": null
+    },
+    {
+      "test": "test_f10_03_cursor_viewport_clipping (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.83,
+      "error": null
+    },
+    {
+      "test": "test_f10_04_cursor_shape_stride_calculation (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.21,
+      "error": null
+    },
+    {
+      "test": "test_f10_05_cursor_visibility_toggle (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.69,
+      "error": null
+    },
+    {
+      "test": "test_f11_01_time_begin_period_1ms (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.83,
+      "error": null
+    },
+    {
+      "test": "test_f11_02_cpu_overhead_ceiling_7_percent (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 552.36,
+      "error": null
+    },
+    {
+      "test": "test_f11_03_sleep_duration_when_menu_closed (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.54,
+      "error": null
+    },
+    {
+      "test": "test_f11_04_lock_free_telemetry_reads (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.47,
+      "error": null
+    },
+    {
+      "test": "test_f11_05_cpu_time_percent_formula (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.92,
+      "error": null
+    },
+    {
+      "test": "test_f12_01_rshift_virtual_key_code (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.43,
+      "error": null
+    },
+    {
+      "test": "test_f12_02_insert_virtual_key_code (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 6.4,
+      "error": null
+    },
+    {
+      "test": "test_f12_03_lshift_virtual_key_bypass (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.18,
+      "error": null
+    },
+    {
+      "test": "test_f12_04_ws_ex_transparent_clickthrough_logic (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 6.92,
+      "error": null
+    },
+    {
+      "test": "test_f12_05_four_required_controls_inventory (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 7.0,
+      "error": null
+    },
+    {
+      "test": "test_f13_01_qpc_frequency_delta_to_ms (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.83,
+      "error": null
+    },
+    {
+      "test": "test_f13_02_base_fps_from_frametime (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 7.0,
+      "error": null
+    },
+    {
+      "test": "test_f13_03_generated_fps_multiplier_x2 (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 6.33,
+      "error": null
+    },
+    {
+      "test": "test_f13_04_generated_fps_multiplier_x3 (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.36,
+      "error": null
+    },
+    {
+      "test": "test_f13_05_rolling_exponential_moving_average_smoothing (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 8.2,
+      "error": null
+    },
+    {
+      "test": "test_f14_01_solution_file_exists (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.42,
+      "error": null
+    },
+    {
+      "test": "test_f14_02_vcxproj_file_exists (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 6.38,
+      "error": null
+    },
+    {
+      "test": "test_f14_03_target_platform_x64 (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.54,
+      "error": null
+    },
+    {
+      "test": "test_f14_04_required_dx11_libs_linked (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.84,
+      "error": null
+    },
+    {
+      "test": "test_f14_05_output_binary_pe_64bit_machine (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 6.0,
+      "error": null
+    },
+    {
+      "test": "test_f15_01_runner_batch_exists (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 6.08,
+      "error": null
+    },
+    {
+      "test": "test_f15_02_runner_python_exists (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.95,
+      "error": null
+    },
+    {
+      "test": "test_f15_03_fixtures_sample_integrity (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 13.07,
+      "error": null
+    },
+    {
+      "test": "test_f15_04_test_infra_documentation_exists (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 12.15,
+      "error": null
+    },
+    {
+      "test": "test_f15_05_test_ready_contract (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.88,
+      "error": null
+    },
+    {
+      "test": "test_f1_01_registry_steampath_format (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.91,
+      "error": null
+    },
+    {
+      "test": "test_f1_02_active_user_dword_parsing (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.32,
+      "error": null
+    },
+    {
+      "test": "test_f1_03_cs2_video_file_discovery_for_active_user (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 8.18,
+      "error": null
+    },
+    {
+      "test": "test_f1_04_multi_account_enumeration (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.45,
+      "error": null
+    },
+    {
+      "test": "test_f1_05_libraryfolders_vdf_parsing (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.44,
+      "error": null
+    },
+    {
+      "test": "test_f2_01_defaultres_width_1080 (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.37,
+      "error": null
+    },
+    {
+      "test": "test_f2_02_defaultresheight_950 (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.48,
+      "error": null
+    },
+    {
+      "test": "test_f2_03_borderless_mode_parameters (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.88,
+      "error": null
+    },
+    {
+      "test": "test_f2_04_aspect_ratio_mode_4_3 (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.78,
+      "error": null
+    },
+    {
+      "test": "test_f2_05_pixel_fillrate_reduction_math (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.0,
+      "error": null
+    },
+    {
+      "test": "test_f3_01_videocfg_hdr_detail_minus_one (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.99,
+      "error": null
+    },
+    {
+      "test": "test_f3_02_dynamic_shadows_disabled (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.03,
+      "error": null
+    },
+    {
+      "test": "test_f3_03_ambient_occlusion_disabled (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.61,
+      "error": null
+    },
+    {
+      "test": "test_f3_04_shadow_quality_minimal (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.35,
+      "error": null
+    },
+    {
+      "test": "test_f3_05_particle_detail_minimal (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 6.37,
+      "error": null
+    },
+    {
+      "test": "test_f4_01_fsr_detail_quality_mode (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.94,
+      "error": null
+    },
+    {
+      "test": "test_f4_02_cmaa2_anti_aliasing_enabled (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.36,
+      "error": null
+    },
+    {
+      "test": "test_f4_03_msaa_samples_disabled (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.5,
+      "error": null
+    },
+    {
+      "test": "test_f4_04_low_latency_reflex_enabled (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.27,
+      "error": null
+    },
+    {
+      "test": "test_f4_05_mat_vsync_disabled (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.99,
+      "error": null
+    },
+    {
+      "test": "test_f5_01_gpu_mem_level_minimal (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.57,
+      "error": null
+    },
+    {
+      "test": "test_f5_02_videocfg_texture_detail_potato (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.87,
+      "error": null
+    },
+    {
+      "test": "test_f5_03_texture_filtering_quality_bilinear (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.84,
+      "error": null
+    },
+    {
+      "test": "test_f5_04_autoconfig_lock_mode (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.88,
+      "error": null
+    },
+    {
+      "test": "test_f5_05_sv_pure_1_zero_vpk_modification_guarantee (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.97,
+      "error": null
+    },
+    {
+      "test": "test_f6_01_backup_file_creation (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.4,
+      "error": null
+    },
+    {
+      "test": "test_f6_02_idempotent_backup (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 6.15,
+      "error": null
+    },
+    {
+      "test": "test_f6_03_atomic_write_strategy (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.02,
+      "error": null
+    },
+    {
+      "test": "test_f6_04_restore_recovers_original_content (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 6.03,
+      "error": null
+    },
+    {
+      "test": "test_f6_05_cleanup_autoexec_entries_on_restore (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 46.13,
+      "error": null
+    },
+    {
+      "test": "test_f7_01_dxgi_duplication_interface_definition (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.0,
+      "error": null
+    },
+    {
+      "test": "test_f7_02_display_affinity_exclusion_constant (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.81,
+      "error": null
+    },
+    {
+      "test": "test_f7_03_duplication_timeout_constant (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.91,
+      "error": null
+    },
+    {
+      "test": "test_f7_04_access_lost_handling_constant (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.0,
+      "error": null
+    },
+    {
+      "test": "test_f7_05_fallback_capture_detection (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.99,
+      "error": null
+    },
+    {
+      "test": "test_f8_01_double_buffer_ring_slots (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.85,
+      "error": null
+    },
+    {
+      "test": "test_f8_02_presentation_latency_ceiling (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.55,
+      "error": null
+    },
+    {
+      "test": "test_f8_03_ring_advance_rotation (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.99,
+      "error": null
+    },
+    {
+      "test": "test_f8_04_zero_cpu_memcpy_texture_contract (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.06,
+      "error": null
+    },
+    {
+      "test": "test_f8_05_stale_frame_discard_logic (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.01,
+      "error": null
+    },
+    {
+      "test": "test_f9_01_constant_buffer_16byte_alignment (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.06,
+      "error": null
+    },
+    {
+      "test": "test_f9_02_interpolation_factor_x2 (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.34,
+      "error": null
+    },
+    {
+      "test": "test_f9_03_interpolation_factors_x3 (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.92,
+      "error": null
+    },
+    {
+      "test": "test_f9_04_photometric_luma_formula (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 4.32,
+      "error": null
+    },
+    {
+      "test": "test_f9_05_shader_model_target (test_tier1_feature.TestTier1FeatureCoverage)",
+      "status": "PASS",
+      "duration_ms": 5.15,
+      "error": null
+    },
+    {
+      "test": "test_t2_f10_01_negative_cursor_coordinates (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.78,
+      "error": null
+    },
+    {
+      "test": "test_t2_f10_02_zero_byte_pointer_shape_buffer (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.64,
+      "error": null
+    },
+    {
+      "test": "test_t2_f10_03_monochrome_mask_pointer_format (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.77,
+      "error": null
+    },
+    {
+      "test": "test_t2_f10_04_extreme_cursor_dimensions (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 7.01,
+      "error": null
+    },
+    {
+      "test": "test_t2_f10_05_cs2_in_game_cursor_hidden_state (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.03,
+      "error": null
+    },
+    {
+      "test": "test_t2_f11_01_timebeginperiod_error_handling (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.0,
+      "error": null
+    },
+    {
+      "test": "test_t2_f11_02_disable_timer_when_not_active (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.55,
+      "error": null
+    },
+    {
+      "test": "test_t2_f11_03_cpu_load_calculation_with_zero_elapsed_time (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.59,
+      "error": null
+    },
+    {
+      "test": "test_t2_f11_04_rapid_timer_toggle_loop (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.87,
+      "error": null
+    },
+    {
+      "test": "test_t2_f11_05_cpu_load_spike_clamping (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 6.84,
+      "error": null
+    },
+    {
+      "test": "test_t2_f12_01_key_held_down_debounce (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.37,
+      "error": null
+    },
+    {
+      "test": "test_t2_f12_02_simultaneous_insert_and_rshift (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.47,
+      "error": null
+    },
+    {
+      "test": "test_t2_f12_03_zero_size_window_render_bypass (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.98,
+      "error": null
+    },
+    {
+      "test": "test_t2_f12_04_menu_status_banner_error_coloring (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.0,
+      "error": null
+    },
+    {
+      "test": "test_t2_f12_05_vk_end_immediate_exit (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.88,
+      "error": null
+    },
+    {
+      "test": "test_t2_f13_01_zero_delta_qpc_clamping (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.0,
+      "error": null
+    },
+    {
+      "test": "test_t2_f13_02_massive_frametime_freeze_clamping (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.08,
+      "error": null
+    },
+    {
+      "test": "test_t2_f13_03_negative_qpc_tick_skew (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.01,
+      "error": null
+    },
+    {
+      "test": "test_t2_f13_04_hud_top_left_quadrant_bounds (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.99,
+      "error": null
+    },
+    {
+      "test": "test_t2_f13_05_hud_multiplier_switch_smoothing (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.0,
+      "error": null
+    },
+    {
+      "test": "test_t2_f14_01_no_debug_information_format_in_release (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 6.01,
+      "error": null
+    },
+    {
+      "test": "test_t2_f14_02_subsystem_windows_or_console (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.07,
+      "error": null
+    },
+    {
+      "test": "test_t2_f14_03_character_set_unicode_or_multibyte (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.56,
+      "error": null
+    },
+    {
+      "test": "test_t2_f14_04_release_optimization_flag_maxspeed (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.51,
+      "error": null
+    },
+    {
+      "test": "test_t2_f14_05_cpp20_language_standard (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 10.69,
+      "error": null
+    },
+    {
+      "test": "test_t2_f15_01_report_directory_auto_created (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 12.73,
+      "error": null
+    },
+    {
+      "test": "test_t2_f15_02_json_report_format_keys (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.66,
+      "error": null
+    },
+    {
+      "test": "test_t2_f15_03_temporary_fixture_cleanup_on_exception (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.73,
+      "error": null
+    },
+    {
+      "test": "test_t2_f15_04_utf8_encoding_error_resilience (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.91,
+      "error": null
+    },
+    {
+      "test": "test_t2_f15_05_environment_paths_with_spaces (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.72,
+      "error": null
+    },
+    {
+      "test": "test_t2_f1_01_missing_steam_path_fallback (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.83,
+      "error": null
+    },
+    {
+      "test": "test_t2_f1_02_active_user_zero_or_missing (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.85,
+      "error": null
+    },
+    {
+      "test": "test_t2_f1_03_empty_userdata_directory (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.89,
+      "error": null
+    },
+    {
+      "test": "test_t2_f1_04_corrupted_steam_path_with_trailing_slashes (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.99,
+      "error": null
+    },
+    {
+      "test": "test_t2_f1_05_missing_or_empty_libraryfolders_vdf (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.52,
+      "error": null
+    },
+    {
+      "test": "test_t2_f2_01_negative_or_zero_resolution_values_in_cfg (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.53,
+      "error": null
+    },
+    {
+      "test": "test_t2_f2_02_ultrawide_input_resolution_sanitization (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.38,
+      "error": null
+    },
+    {
+      "test": "test_t2_f2_03_non_numeric_resolution_string (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.96,
+      "error": null
+    },
+    {
+      "test": "test_t2_f2_04_missing_closing_quote_in_cfg_line (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.4,
+      "error": null
+    },
+    {
+      "test": "test_t2_f2_05_duplicate_keys_in_cs2_video (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.4,
+      "error": null
+    },
+    {
+      "test": "test_t2_f3_01_corrupt_hdr_value_overwritten_to_minus_one (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.08,
+      "error": null
+    },
+    {
+      "test": "test_t2_f3_02_missing_hdr_key_appended_into_block (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.06,
+      "error": null
+    },
+    {
+      "test": "test_t2_f3_03_whitespace_and_tabs_preservation (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.52,
+      "error": null
+    },
+    {
+      "test": "test_t2_f3_04_idempotent_lighting_disable (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.37,
+      "error": null
+    },
+    {
+      "test": "test_t2_f3_05_crlf_vs_lf_line_endings_handling (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.45,
+      "error": null
+    },
+    {
+      "test": "test_t2_f4_01_unknown_fsr_mode_clamped (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.43,
+      "error": null
+    },
+    {
+      "test": "test_t2_f4_02_conflicting_aa_modes_resolved (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.28,
+      "error": null
+    },
+    {
+      "test": "test_t2_f4_03_missing_cmaa_key_injected (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.22,
+      "error": null
+    },
+    {
+      "test": "test_t2_f4_04_read_only_attribute_handling (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.01,
+      "error": null
+    },
+    {
+      "test": "test_t2_f4_05_vsync_with_low_latency_conflict (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.0,
+      "error": null
+    },
+    {
+      "test": "test_t2_f5_01_extreme_lod_active_status_detection (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.08,
+      "error": null
+    },
+    {
+      "test": "test_t2_f5_02_extreme_lod_activation_toggle (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.0,
+      "error": null
+    },
+    {
+      "test": "test_t2_f5_03_zero_byte_vpk_corruption_prevention (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 6.0,
+      "error": null
+    },
+    {
+      "test": "test_t2_f5_04_extreme_lod_driver_registry_safe_fallback (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.01,
+      "error": null
+    },
+    {
+      "test": "test_t2_f5_05_autoconfig_preserved_on_deactivation (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 3.98,
+      "error": null
+    },
+    {
+      "test": "test_t2_f6_01_backup_when_no_original_exists (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.96,
+      "error": null
+    },
+    {
+      "test": "test_t2_f6_02_restore_when_no_backup_exists (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.16,
+      "error": null
+    },
+    {
+      "test": "test_t2_f6_03_stale_tmp_file_cleaned (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 6.08,
+      "error": null
+    },
+    {
+      "test": "test_t2_f6_04_empty_backup_file_rejected (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.08,
+      "error": null
+    },
+    {
+      "test": "test_t2_f6_05_concurrent_backup_conflict_resolution (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.54,
+      "error": null
+    },
+    {
+      "test": "test_t2_f7_01_zero_display_outputs (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.35,
+      "error": null
+    },
+    {
+      "test": "test_t2_f7_02_consecutive_timeout_count_limit (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.83,
+      "error": null
+    },
+    {
+      "test": "test_t2_f7_03_display_resolution_change_event (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.16,
+      "error": null
+    },
+    {
+      "test": "test_t2_f7_04_device_lost_hresult (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.0,
+      "error": null
+    },
+    {
+      "test": "test_t2_f7_05_hwnd_zero_size_minimized (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.3,
+      "error": null
+    },
+    {
+      "test": "test_t2_f8_01_null_texture_pointers_safety (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.99,
+      "error": null
+    },
+    {
+      "test": "test_t2_f8_02_out_of_vram_hresult_e_outofmemory (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.36,
+      "error": null
+    },
+    {
+      "test": "test_t2_f8_03_identical_duplicate_frame_delta (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.96,
+      "error": null
+    },
+    {
+      "test": "test_t2_f8_04_negative_delta_time_clamping (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.95,
+      "error": null
+    },
+    {
+      "test": "test_t2_f8_05_latency_never_exceeds_one_frame (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.37,
+      "error": null
+    },
+    {
+      "test": "test_t2_f9_01_nan_inf_blend_factor_clamping (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.6,
+      "error": null
+    },
+    {
+      "test": "test_t2_f9_02_solid_color_uniform_frame_input (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 6.0,
+      "error": null
+    },
+    {
+      "test": "test_t2_f9_03_maximum_contrast_gradient (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 4.07,
+      "error": null
+    },
+    {
+      "test": "test_t2_f9_04_unsupported_multiplier_clamping (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.0,
+      "error": null
+    },
+    {
+      "test": "test_t2_f9_05_shader_bytecode_null_check (test_tier2_boundary.TestTier2BoundaryCases)",
+      "status": "PASS",
+      "duration_ms": 5.09,
+      "error": null
+    },
+    {
+      "test": "test_t3_01_lod_and_framegen_simultaneous_activation (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 5.84,
+      "error": null
+    },
+    {
+      "test": "test_t3_02_resolution_switch_while_framegen_running (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 6.3,
+      "error": null
+    },
+    {
+      "test": "test_t3_03_backup_restore_cycle_under_active_game (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 5.95,
+      "error": null
+    },
+    {
+      "test": "test_t3_04_multiplier_toggle_x2_to_x3_with_extreme_lod (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 4.93,
+      "error": null
+    },
+    {
+      "test": "test_t3_05_menu_toggle_while_hud_rendering (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 33.23,
+      "error": null
+    },
+    {
+      "test": "test_t3_06_high_precision_timer_under_cpu_load (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 5.31,
+      "error": null
+    },
+    {
+      "test": "test_t3_07_fsr_plus_hdr_bypass_interaction (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 5.25,
+      "error": null
+    },
+    {
+      "test": "test_t3_08_custom_res_plus_cmaa2_fidelity (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 5.45,
+      "error": null
+    },
+    {
+      "test": "test_t3_09_full_boost_then_partial_restore_lod (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 4.92,
+      "error": null
+    },
+    {
+      "test": "test_t3_10_extreme_lod_plus_cursor_exclusion (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 8.25,
+      "error": null
+    },
+    {
+      "test": "test_t3_11_framegen_x3_with_hdr_bypass (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 7.42,
+      "error": null
+    },
+    {
+      "test": "test_t3_12_double_buffer_ring_with_resolution_change (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 8.06,
+      "error": null
+    },
+    {
+      "test": "test_t3_13_hud_counter_with_timer_disabled (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 7.8,
+      "error": null
+    },
+    {
+      "test": "test_t3_14_ifeo_priority_with_process_priority (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 5.43,
+      "error": null
+    },
+    {
+      "test": "test_t3_15_shader_cache_cleaning_with_config_installed (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 4.75,
+      "error": null
+    },
+    {
+      "test": "test_t3_16_standby_ram_cleaning_with_framegen_active (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 4.29,
+      "error": null
+    },
+    {
+      "test": "test_t3_17_pairwise_combination_matrix_01 (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 4.91,
+      "error": null
+    },
+    {
+      "test": "test_t3_18_pairwise_combination_matrix_02 (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 4.67,
+      "error": null
+    },
+    {
+      "test": "test_t3_19_pairwise_combination_matrix_03 (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 4.99,
+      "error": null
+    },
+    {
+      "test": "test_t3_20_pairwise_combination_matrix_04 (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 6.08,
+      "error": null
+    },
+    {
+      "test": "test_t3_21_pairwise_combination_matrix_05 (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 5.19,
+      "error": null
+    },
+    {
+      "test": "test_t3_22_pairwise_combination_matrix_06 (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 5.63,
+      "error": null
+    },
+    {
+      "test": "test_t3_23_pairwise_combination_matrix_07 (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 5.15,
+      "error": null
+    },
+    {
+      "test": "test_t3_24_pairwise_combination_matrix_08 (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 5.01,
+      "error": null
+    },
+    {
+      "test": "test_t3_25_pairwise_orthogonal_state_transitions (test_tier3_pairwise.TestTier3PairwiseCombinations)",
+      "status": "PASS",
+      "duration_ms": 11.01,
+      "error": null
+    },
+    {
+      "test": "test_t4_scen1_1080x950_full_graphics_profile_application (test_tier4_realworld.TestTier4RealWorldScenarios)",
+      "status": "PASS",
+      "duration_ms": 16.11,
+      "error": null
+    },
+    {
+      "test": "test_t4_scen2_sv_pure_1_vpk_integrity_audit (test_tier4_realworld.TestTier4RealWorldScenarios)",
+      "status": "PASS",
+      "duration_ms": 6.64,
+      "error": null
+    },
+    {
+      "test": "test_t4_scen3_faceit_ac_binary_import_table_audit (test_tier4_realworld.TestTier4RealWorldScenarios)",
+      "status": "PASS",
+      "duration_ms": 7.72,
+      "error": null
+    },
+    {
+      "test": "test_t4_scen4_faceit_ac_process_handle_rights_audit (test_tier4_realworld.TestTier4RealWorldScenarios)",
+      "status": "PASS",
+      "duration_ms": 5.41,
+      "error": null
+    },
+    {
+      "test": "test_t4_scen5_cpu_overhead_under_active_pacing (test_tier4_realworld.TestTier4RealWorldScenarios)",
+      "status": "PASS",
+      "duration_ms": 938.53,
+      "error": null
+    },
+    {
+      "test": "test_t4_scen6_hud_qpc_frametime_and_fps_math_precision (test_tier4_realworld.TestTier4RealWorldScenarios)",
+      "status": "PASS",
+      "duration_ms": 4.84,
+      "error": null
+    },
+    {
+      "test": "test_t4_scen7_complete_boost_lifecycle_session (test_tier4_realworld.TestTier4RealWorldScenarios)",
+      "status": "PASS",
+      "duration_ms": 8.64,
+      "error": null
+    },
+    {
+      "test": "test_t4_scen8_subtick_alignment_boost_config_verification (test_tier4_realworld.TestTier4RealWorldScenarios)",
+      "status": "PASS",
+      "duration_ms": 5.36,
+      "error": null
+    }
+  ]
+}

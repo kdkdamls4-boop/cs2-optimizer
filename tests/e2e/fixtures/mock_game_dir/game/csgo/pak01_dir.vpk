@@ -1,0 +1,4 @@
+// Valve VPK header mock (Signature 0x55aa1234, Version 2)
+// This fixture verifies that the optimizer preserves 100% byte integrity of all .vpk game packages.
+\x34\x12\xaa\x55\x02\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00
+MOCK_VALVE_VPK_CONTENT_FOR_SV_PURE_1_VALIDATION

@@ -1,0 +1,12 @@
+"video.cfg"
+{
+	"Version"		"16"
+	"VendorID"		"32902"
+	"DeviceID"		"39497"
+	"setting.cpu_level"		"2"
+	"setting.gpu_mem_level"
+	"setting.defaultres"		"INVALID_RES"
+	"setting.defaultresheight"	"-999"
+	"setting.videocfg_hdr_detail"
+	"setting.videocfg_fsr_detail" "NOT_A_NUMBER
+	Unclosed quote line here
