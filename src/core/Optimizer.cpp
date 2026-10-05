@@ -1,4 +1,11 @@
 #include "Optimizer.hpp"
+#include "SystemTimer.hpp"
+#include "CpuAffinity.hpp"
+#include "MemoryCleaner.hpp"
+#include "NetworkOptimizer.hpp"
+#include "ConfigGenerator.hpp"
+#include "WindowsTweaks.hpp"
+#include "framegen/FrameGenerator.hpp"
 
 #include <windows.h>
 #include <tlhelp32.h>
@@ -30,13 +37,20 @@ Optimizer& Optimizer::Get() {
 }
 
 Optimizer::Optimizer() {
+    SystemTimer::Get().Initialize();
+    SystemTimer::Get().SetGlobalTimerResolutionRequests();
     EnableHighPrecisionTimer(true);
     RefreshHardwareInfo();
+    if (hardware_info.cs2_running && hardware_info.cs2_pid != 0) {
+        SystemTimer::Get().StartDynamicFocusTracking(hardware_info.cs2_pid);
+    }
     FindCs2CfgPath();
     CheckActiveSettingsState();
 }
 
 Optimizer::~Optimizer() {
+    SystemTimer::Get().Shutdown();
+    MemoryCleaner::Get().StopAutoCleaner();
     if (timer_active) {
         timeEndPeriod(1);
         timer_active = false;
@@ -44,6 +58,7 @@ Optimizer::~Optimizer() {
 }
 
 void Optimizer::EnableHighPrecisionTimer(bool enable) {
+    SystemTimer::Get().SetResolution05ms(enable);
     if (enable && !timer_active) {
         if (timeBeginPeriod(1) == TIMERR_NOERROR) {
             timer_active = true;
@@ -807,10 +822,19 @@ bool Optimizer::InstallBoostConfig(std::string& status_message) {
     cfg << "vprof_off                                         // Disables telemetry engine profiling\n\n";
 
     cfg << "// 3. Network & Sub-Tick Buffer Pacing\n";
-    cfg << "rate \"786432\"                                     // Maximum bandwidth packet rate\n\n";
+    cfg << "cl_net_buffer_ticks \"0\"                             // Zero packet buffering for instantaneous sub-tick delivery\n";
+    cfg << "rate \"1000000\"                                     // 1 MB/s max network bandwidth (eliminates choked updates)\n";
+    cfg << "cl_interp_ratio \"1\"                                // Lowest interpolation ratio\n\n";
+
+    cfg << "// 4. Steam Audio CPU Offloading (Saves up to 10% CPU overhead)\n";
+    cfg << "snd_steamaudio_enable_perspective_correction \"0\"  // Disables perspective distortion compute\n";
+    cfg << "snd_spatialize_lerp \"0\"                           // Disables continuous spatial sound interpolation\n";
+    cfg << "snd_headphone_eq \"0\"                              // Natural EQ (bypasses complex HRTF filtering)\n";
+    cfg << "voice_always_sample_mic \"false\"                   // Stops background mic polling thread\n";
+    cfg << "snd_mixahead \"0.011\"                              // Low-latency 11ms audio mix buffer\n\n";
 
     if (m_isExtremeLodActive) {
-        cfg << "// 4. Extreme LOD / Potato Profile (100% sv_pure 1 safe)\n";
+        cfg << "// 5. Extreme LOD / Potato Profile (100% sv_pure 1 safe)\n";
         cfg << "r_lod \"2\"\n";
         cfg << "r_rootlod \"2\"\n";
         cfg << "r_player_visibility_mode \"0\"\n";
@@ -1004,6 +1028,19 @@ bool Optimizer::ApplyProcessPriority(std::string& status_message, bool high) {
         return false;
     }
 
+    if (high) {
+        bool prioOk = CpuAffinity::Get().ApplyHighPriority(hardware_info.cs2_pid);
+        bool affOk = CpuAffinity::Get().ApplyOptimalAffinity(hardware_info.cs2_pid, hardware_info);
+        if (prioOk) {
+            status_message = "Приоритет CS2 успешно установлен на ВЫСОКИЙ!";
+            if (affOk) {
+                status_message += " Маска ядер CPU оптимизирована.";
+            }
+            last_status = status_message;
+            return true;
+        }
+    }
+
     HANDLE hProcess = OpenProcess(PROCESS_SET_INFORMATION, FALSE, hardware_info.cs2_pid);
     if (!hProcess) {
         DWORD err = GetLastError();
@@ -1130,68 +1167,15 @@ bool Optimizer::ClearShaderCache(std::string& status_message) {
 }
 
 bool Optimizer::CleanStandbyRAM(std::string& status_message) {
-    MEMORYSTATUSEX memBefore{};
-    memBefore.dwLength = sizeof(memBefore);
-    GlobalMemoryStatusEx(&memBefore);
-
-    // Empty working set of our own process
-    SetProcessWorkingSetSize(GetCurrentProcess(), (SIZE_T)-1, (SIZE_T)-1);
-
-    // Excluded critical processes to PREVENT ANY MOUSE/SYSTEM LAG
-    const wchar_t* excluded[] = {
-        L"csrss.exe", L"dwm.exe", L"explorer.exe", L"services.exe",
-        L"lsass.exe", L"smss.exe", L"audiodg.exe", L"System",
-        L"lghub.exe", L"RazerSynapse.exe", L"SteelSeriesGG.exe", L"iCUE.exe",
-        L"cs2.exe"
-    };
-
-    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
-    int trimmed_count = 0;
-    if (snap != INVALID_HANDLE_VALUE) {
-        PROCESSENTRY32 pe{};
-        pe.dwSize = sizeof(pe);
-        if (Process32First(snap, &pe)) {
-            do {
-                if (pe.th32ProcessID <= 4 || pe.th32ProcessID == GetCurrentProcessId())
-                    continue;
-
-                bool is_excluded = false;
-                for (const auto* name : excluded) {
-                    if (_wcsicmp(pe.szExeFile, name) == 0) {
-                        is_excluded = true;
-                        break;
-                    }
-                }
-
-                if (!is_excluded) {
-                    HANDLE hProc = OpenProcess(PROCESS_SET_QUOTA | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pe.th32ProcessID);
-                    if (hProc) {
-                        if (SetProcessWorkingSetSize(hProc, (SIZE_T)-1, (SIZE_T)-1)) {
-                            trimmed_count++;
-                        }
-                        CloseHandle(hProc);
-                    }
-                }
-            } while (Process32Next(snap, &pe));
-        }
-        CloseHandle(snap);
-    }
-
-    MEMORYSTATUSEX memAfter{};
-    memAfter.dwLength = sizeof(memAfter);
-    GlobalMemoryStatusEx(&memAfter);
-
-    uint64_t freedMB = (memAfter.ullAvailPhys > memBefore.ullAvailPhys) ?
-        ((memAfter.ullAvailPhys - memBefore.ullAvailPhys) / (1024 * 1024)) : 0;
-
+    uint64_t freedMB = 0;
+    bool ok = MemoryCleaner::Get().CleanNow(freedMB, status_message);
     RefreshHardwareInfo();
-    status_message = "Оперативная память очищена (освобождено " + std::to_string(freedMB) + " МБ) без влияния на мышь и системные службы.";
     last_status = status_message;
-    return true;
+    return ok;
 }
 
 bool Optimizer::PerformFullBoost(std::string& status_message) {
-    std::string s1, s2, s3, s4, s5;
+    std::string s1, s2, s3, s4, s5, sNet, sWin;
     bool b1 = InstallBoostConfig(s1);
     bool b2 = ApplyResolution1080x950(s2);
     bool b3 = SetExtremeLOD(true, s3);
@@ -1199,12 +1183,279 @@ bool Optimizer::PerformFullBoost(std::string& status_message) {
     EnableHighPrecisionTimer(true);
     CleanStandbyRAM(s5);
 
+    NetworkOptimizer::Get().ApplyAllNetworkTweaks(sNet);
+    WindowsTweaks::Get().ApplyAllTweaks(FindCs2ExePath(), sWin);
+
+    if (hardware_info.cs2_running && hardware_info.cs2_pid != 0) {
+        std::string sAff;
+        ApplyOptimalCpuAffinity(sAff);
+        StartDynamicFocusTracking(hardware_info.cs2_pid);
+    }
+
     std::string launchOpts = GetRecommendedLaunchOptions();
     CopyToClipboard(launchOpts);
 
-    status_message = "Полный буст применен! 1080x950 выставлено, Extreme LOD включен, HDR (-1) отключен, параметры запуска в буфере.";
+    status_message = "Полный буст применен! 1080x950 выставлено, Extreme LOD включен, HDR (-1) отключен, 0.5ms таймер активен, сеть и твики Windows применены.";
     last_status = status_message;
     return b1 && b2;
+}
+
+SystemTimer& Optimizer::GetSystemTimer() {
+    return SystemTimer::Get();
+}
+
+CpuAffinity& Optimizer::GetCpuAffinity() {
+    return CpuAffinity::Get();
+}
+
+MemoryCleaner& Optimizer::GetMemoryCleaner() {
+    return MemoryCleaner::Get();
+}
+
+bool Optimizer::SetTimerResolution05ms(bool enable) {
+    EnableHighPrecisionTimer(enable);
+    return SystemTimer::Get().Is05msActive();
+}
+
+bool Optimizer::IsTimer05msActive() const {
+    return SystemTimer::Get().Is05msActive();
+}
+
+void Optimizer::StartDynamicFocusTracking(unsigned long targetPid) {
+    DWORD pid = (targetPid != 0) ? targetPid : hardware_info.cs2_pid;
+    SystemTimer::Get().StartDynamicFocusTracking(pid);
+}
+
+void Optimizer::StopDynamicFocusTracking() {
+    SystemTimer::Get().StopDynamicFocusTracking();
+}
+
+bool Optimizer::IsGameFocused() const {
+    return SystemTimer::Get().IsWindowFocused();
+}
+
+bool Optimizer::ApplyOptimalCpuAffinity(std::string& status_message) {
+    RefreshHardwareInfo();
+    if (!hardware_info.cs2_running || hardware_info.cs2_pid == 0) {
+        status_message = "CS2 не запущена. Запустите игру перед применением аффинити.";
+        last_status = status_message;
+        return false;
+    }
+    return CpuAffinity::Get().ApplyOptimizationToProcess(hardware_info.cs2_pid, hardware_info, status_message);
+}
+
+bool Optimizer::RestoreDefaultCpuAffinity(std::string& status_message) {
+    RefreshHardwareInfo();
+    if (!hardware_info.cs2_running || hardware_info.cs2_pid == 0) {
+        status_message = "CS2 не запущена.";
+        last_status = status_message;
+        return false;
+    }
+    return CpuAffinity::Get().RestoreDefaultAffinity(hardware_info.cs2_pid, status_message);
+}
+
+bool Optimizer::PurgeStandbyList(std::string& status_message) {
+    bool ok = MemoryCleaner::Get().PurgeStandbyList();
+    if (ok) {
+        status_message = "Windows Standby List успешно очищен!";
+    } else {
+        status_message = "Не удалось очистить Standby List (требуются права Администратора).";
+    }
+    last_status = status_message;
+    return ok;
+}
+
+void Optimizer::StartAutoMemoryCleaner(uint64_t thresholdBytes, uint32_t intervalMs) {
+    MemoryCleaner::Get().StartAutoCleaner(thresholdBytes, intervalMs);
+}
+
+void Optimizer::StopAutoMemoryCleaner() {
+    MemoryCleaner::Get().StopAutoCleaner();
+}
+
+bool Optimizer::IsAutoMemoryCleanerRunning() const {
+    return MemoryCleaner::Get().IsAutoCleanerRunning();
+}
+
+NetworkOptimizer& Optimizer::GetNetworkOptimizer() {
+    return NetworkOptimizer::Get();
+}
+
+ConfigGenerator& Optimizer::GetConfigGenerator() {
+    return ConfigGenerator::Get();
+}
+
+WindowsTweaks& Optimizer::GetWindowsTweaks() {
+    return WindowsTweaks::Get();
+}
+
+bool Optimizer::DisableNagleAlgorithm(std::string& statusMessage) {
+    return NetworkOptimizer::Get().DisableNagleAlgorithm(statusMessage);
+}
+
+bool Optimizer::RemoveMmcSSNetworkThrottling(std::string& statusMessage) {
+    return NetworkOptimizer::Get().RemoveMmcSSNetworkThrottling(statusMessage);
+}
+
+bool Optimizer::RestoreNetworkDefaults(std::string& statusMessage) {
+    return NetworkOptimizer::Get().RestoreNetworkDefaults(statusMessage);
+}
+
+bool Optimizer::GenerateSubTickCfg(std::string& statusMessage) {
+    return ConfigGenerator::Get().GenerateSubTickCfg("", statusMessage);
+}
+
+bool Optimizer::ApplySteamAudioOptimizations(std::string& statusMessage) {
+    return ConfigGenerator::Get().ApplySteamAudioOptimizations("", statusMessage);
+}
+
+bool Optimizer::RestoreConfigDefaults(std::string& statusMessage) {
+    return ConfigGenerator::Get().RestoreConfigDefaults("", statusMessage);
+}
+
+bool Optimizer::DisableGameBarPresence(std::string& statusMessage) {
+    return WindowsTweaks::Get().DisableGameBarPresence(statusMessage);
+}
+
+bool Optimizer::SetWin32PrioritySeparation(uint32_t value, std::string& statusMessage) {
+    return WindowsTweaks::Get().SetWin32PrioritySeparation(value, statusMessage);
+}
+
+bool Optimizer::SetCoreUnparking(bool disableParking, std::string& statusMessage) {
+    return WindowsTweaks::Get().SetCoreUnparking(disableParking, statusMessage);
+}
+
+bool Optimizer::SetDisableFullscreenOptimizations(bool disable, std::string& statusMessage) {
+    return WindowsTweaks::Get().SetDisableFullscreenOptimizations(FindCs2ExePath(), disable, statusMessage);
+}
+
+bool Optimizer::RestoreWindowsTweaksDefaults(std::string& statusMessage) {
+    return WindowsTweaks::Get().RestoreAllDefaults(statusMessage);
+}
+
+bool Optimizer::ApplyTournamentProfile(std::string& statusMessage) {
+    RefreshHardwareInfo();
+    std::string sRes, sCfg, sNet, sWin, sPrio;
+
+    // 1. Resolution: Competitive 4:3 (1280x960)
+    ApplyResolutionPreset(ResolutionPreset::COMPETITIVE_4_3, sRes);
+
+    // 2. Clean Textures (LOD off)
+    SetExtremeLOD(false, sRes);
+
+    // 3. Frame Generation: OFF (zero added latency)
+    framegen::FrameGenerator::Get().SetEnabled(false);
+
+    // 4. Sub-tick & Steam Audio CFG
+    ConfigGenerator::Get().GenerateBoostConfig(ProfileType::TOURNAMENT_ZERO_LATENCY, "", sCfg);
+
+    // 5. High Priority & CPU Affinity
+    ApplyProcessPriority(sPrio, true);
+    if (hardware_info.cs2_running && hardware_info.cs2_pid != 0) {
+        std::string sAff;
+        ApplyOptimalCpuAffinity(sAff);
+    }
+
+    // 6. Dynamic 0.5 ms Timer with window focus tracking
+    SetTimerResolution05ms(true);
+    StartDynamicFocusTracking(hardware_info.cs2_pid);
+
+    // 7. Network: Disable Nagle, MMCSS unthrottle
+    NetworkOptimizer::Get().ApplyAllNetworkTweaks(sNet);
+
+    // 8. Windows: GameBar off, Quantum 0x26, Core Unparking 100%, FSO disabled
+    WindowsTweaks::Get().ApplyAllTweaks(FindCs2ExePath(), sWin);
+
+    // Copy recommended launch options
+    std::string launchOpts = GetRecommendedLaunchOptions();
+    CopyToClipboard(launchOpts);
+
+    statusMessage = "Профиль «Турнир / Киберспорт (Zero Latency)» активирован! 1280x960, чистые текстуры, 0.5ms таймер, sub-tick CFG, высокий приоритет, сеть и твики применены.";
+    last_status = statusMessage;
+    return true;
+}
+
+bool Optimizer::ApplyExtremePotatoProfile(std::string& statusMessage) {
+    RefreshHardwareInfo();
+    std::string sRes, sCfg, sNet, sWin, sPrio, sRam;
+
+    // 1. Custom Resolution: 1080x950
+    ApplyResolution1080x950(sRes);
+
+    // 2. Extreme LOD: ON (Potato textures)
+    SetExtremeLOD(true, sRes);
+
+    // 3. Frame Generation: ON (x2 multiplier)
+    framegen::FrameGenerator::Get().SetMultiplier(framegen::Multiplier::X2);
+    framegen::FrameGenerator::Get().SetEnabled(true);
+
+    // 4. Sub-tick & Steam Audio CFG + Extreme LOD
+    ConfigGenerator::Get().GenerateBoostConfig(ProfileType::EXTREME_POTATO_BOOST, "", sCfg);
+
+    // 5. High Priority & CPU Affinity
+    ApplyProcessPriority(sPrio, true);
+    if (hardware_info.cs2_running && hardware_info.cs2_pid != 0) {
+        std::string sAff;
+        ApplyOptimalCpuAffinity(sAff);
+    }
+
+    // 6. Dynamic 0.5 ms Timer
+    SetTimerResolution05ms(true);
+    StartDynamicFocusTracking(hardware_info.cs2_pid);
+
+    // 7. Standby RAM Cleaning
+    CleanStandbyRAM(sRam);
+
+    // 8. Network: Disable Nagle, MMCSS unthrottle
+    NetworkOptimizer::Get().ApplyAllNetworkTweaks(sNet);
+
+    // 9. Windows Tweaks
+    WindowsTweaks::Get().ApplyAllTweaks(FindCs2ExePath(), sWin);
+
+    // Copy launch options
+    std::string launchOpts = GetRecommendedLaunchOptions();
+    CopyToClipboard(launchOpts);
+
+    statusMessage = "Профиль «Экстремальный FPS (Potato Boost)» активирован! 1080x950, Extreme LOD, Frame Gen x2, sub-tick CFG, RAM очищена, сеть и твики применены.";
+    last_status = statusMessage;
+    return true;
+}
+
+bool Optimizer::RestoreAllSystemDefaults(std::string& statusMessage) {
+    std::string sVid, sCfg, sNet, sWin, sPrio, sAff;
+
+    // 1. Restore video settings and basic config
+    RestoreDefaultConfig(sVid);
+
+    // 2. Restore CFG files
+    ConfigGenerator::Get().RestoreConfigDefaults("", sCfg);
+
+    // 3. Restore Network defaults
+    NetworkOptimizer::Get().RestoreNetworkDefaults(sNet);
+
+    // 4. Restore Windows Tweaks
+    WindowsTweaks::Get().RestoreAllDefaults(sWin);
+
+    // 5. Restore Frame Generation: OFF
+    framegen::FrameGenerator::Get().SetEnabled(false);
+
+    // 6. Reset Timer
+    SetTimerResolution05ms(false);
+    StopDynamicFocusTracking();
+
+    // 7. Restore Priority and Affinity
+    ApplyProcessPriority(sPrio, false);
+    if (hardware_info.cs2_running && hardware_info.cs2_pid != 0) {
+        RestoreDefaultCpuAffinity(sAff);
+    }
+    SetIfeoPriority(false, sPrio);
+
+    // Copy default launch options
+    CopyToClipboard(GetDefaultLaunchOptions());
+
+    statusMessage = "1-Click Restore: Все видео-настройки, CFG, реестр сети, твики Windows, приоритеты и таймер сброшены в дефолт.";
+    last_status = statusMessage;
+    return true;
 }
 
 void Optimizer::DetectCpu() {

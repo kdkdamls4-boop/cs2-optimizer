@@ -90,6 +90,12 @@
   <ItemGroup>
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\core\Optimizer.cpp" />
+    <ClCompile Include="src\core\SystemTimer.cpp" />
+    <ClCompile Include="src\core\CpuAffinity.cpp" />
+    <ClCompile Include="src\core\MemoryCleaner.cpp" />
+    <ClCompile Include="src\core\NetworkOptimizer.cpp" />
+    <ClCompile Include="src\core\ConfigGenerator.cpp" />
+    <ClCompile Include="src\core\WindowsTweaks.cpp" />
     <ClCompile Include="src\framegen\FrameGenerator.cpp" />
     <ClCompile Include="src\gui\Window.cpp" />
     <ClCompile Include="src\gui\Menu.cpp" />
@@ -102,6 +108,12 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\core\Optimizer.hpp" />
+    <ClInclude Include="src\core\SystemTimer.hpp" />
+    <ClInclude Include="src\core\CpuAffinity.hpp" />
+    <ClInclude Include="src\core\MemoryCleaner.hpp" />
+    <ClInclude Include="src\core\NetworkOptimizer.hpp" />
+    <ClInclude Include="src\core\ConfigGenerator.hpp" />
+    <ClInclude Include="src\core\WindowsTweaks.hpp" />
     <ClInclude Include="src\framegen\FrameGenerator.hpp" />
     <ClInclude Include="src\framegen\FrameGenShader.h" />
     <ClInclude Include="src\gui\Window.hpp" />

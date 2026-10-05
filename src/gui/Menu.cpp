@@ -1,6 +1,8 @@
 #include "Menu.hpp"
 #include "Window.hpp"
 #include "core/Optimizer.hpp"
+#include "core/NetworkOptimizer.hpp"
+#include "core/WindowsTweaks.hpp"
 #include "framegen/FrameGenerator.hpp"
 #include "assets/fonts/Icons.h"
 
@@ -147,7 +149,7 @@ void Menu::Render() {
         float content_height = ImGui::GetContentRegionAvail().y - 34; // leave space for status footer
 
         // Left Navigation Bar (matching cs2-external style)
-        ImGui::BeginChild("##tab_buttons", ImVec2(150, content_height), true);
+        ImGui::BeginChild("##tab_buttons", ImVec2(170, content_height), true);
         {
             auto TabBtn = [](const char* label, Tab tab) {
                 bool is_active = (active_tab == tab);
@@ -155,7 +157,7 @@ void Menu::Render() {
                     ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.00f, 0.45f, 0.75f, 1.00f));
                     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.00f, 0.55f, 0.85f, 1.00f));
                 }
-                if (ImGui::Button(label, ImVec2(-1, 32))) {
+                if (ImGui::Button(label, ImVec2(-1, 30))) {
                     active_tab = tab;
                 }
                 if (is_active) {
@@ -165,6 +167,8 @@ void Menu::Render() {
 
             TabBtn("Быстрый Буст", Tab::QUICK_BOOST);
             TabBtn("Конфиг CS2", Tab::CONFIG);
+            TabBtn("Сеть / Sub-Tick", Tab::NETWORK);
+            TabBtn("Твики Windows", Tab::WINDOWS);
             TabBtn("Очистка кэша", Tab::CLEANER);
             TabBtn("Таймер / CPU", Tab::LATENCY);
             TabBtn("Безопасность", Tab::SAFETY);
@@ -182,6 +186,12 @@ void Menu::Render() {
                 break;
             case Tab::CONFIG:
                 RenderConfig();
+                break;
+            case Tab::NETWORK:
+                RenderNetwork();
+                break;
+            case Tab::WINDOWS:
+                RenderWindows();
                 break;
             case Tab::CLEANER:
                 RenderCleaner();
@@ -209,17 +219,59 @@ void Menu::RenderQuickBoost() {
     auto& opt = Optimizer::Get();
 
     const auto& hw = opt.GetHardwareInfo();
-    ImGui::TextColored(ImVec4(0.0f, 0.85f, 1.0f, 1.0f), "Адаптивная оптимизация в 1 клик (Универсально под любой ПК):");
-    ImGui::TextWrapped("Применяет комплекс настроек: суб-тик CFG, 1.0ms таймер Windows, очистка шейдеров и кэша Standby RAM, оптимизация cs2_video.txt и универсальные параметры запуска.");
+    ImGui::TextColored(ImVec4(0.0f, 0.85f, 1.0f, 1.0f), "Готовые профили оптимизации в 1 клик:");
+
+    // Profile 1: Tournament / Esports (Zero Latency)
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.05f, 0.45f, 0.75f, 1.00f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.10f, 0.55f, 0.90f, 1.00f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.00f, 0.38f, 0.65f, 1.00f));
+    if (ImGui::Button("Турнир / Киберспорт (Zero Latency)", ImVec2(280, 38))) {
+        is_status_error = !opt.ApplyTournamentProfile(status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("1280x960, чистые текстуры, Frame Gen ВЫКЛ, Sub-tick + Steam Audio CFG, High Priority + P-cores/CCD0, 0.5ms таймер");
+    }
+    ImGui::PopStyleColor(3);
+
+    ImGui::SameLine();
+
+    // Profile 2: Extreme FPS (Potato Boost)
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.75f, 0.35f, 0.05f, 1.00f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.85f, 0.45f, 0.10f, 1.00f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.65f, 0.30f, 0.00f, 1.00f));
+    if (ImGui::Button("Экстремальный FPS (Potato Boost)", ImVec2(270, 38))) {
+        is_status_error = !opt.ApplyExtremePotatoProfile(status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("1080x950, Extreme LOD (пластилин), FSR, Frame Gen x2 ВКЛ, Sub-tick + Audio CFG, High Priority, очистка RAM");
+    }
+    ImGui::PopStyleColor(3);
+
+    ImGui::SameLine();
+
+    // 1-Click Restore / Сброс в дефолт
+    ImGui::PushStyleColor(ImGuiCol_Button, ImColor(45, 25, 25).Value);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImColor(65, 32, 32).Value);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImColor(35, 18, 18).Value);
+    if (ImGui::Button("1-Click Restore / Сброс в дефолт", ImVec2(245, 38))) {
+        is_status_error = !opt.RestoreAllSystemDefaults(status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Сброс всех твиков реестра, схем питания, видео-настроек, CFG и таймеров к системным дефолтам");
+    }
+    ImGui::PopStyleColor(3);
 
     ImGui::Spacing();
     ImGui::Separator();
     ImGui::Spacing();
 
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.05f, 0.45f, 0.75f, 1.00f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.10f, 0.55f, 0.90f, 1.00f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.00f, 0.38f, 0.65f, 1.00f));
-    if (ImGui::Button("   ПРИМЕНИТЬ ПОЛНЫЙ БУСТ CS2 (1-Click Boost)   ", ImVec2(-1, 38))) {
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.12f, 0.32f, 0.48f, 1.00f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.18f, 0.42f, 0.60f, 1.00f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.08f, 0.25f, 0.40f, 1.00f));
+    if (ImGui::Button("   ПРИМЕНИТЬ ПОЛНЫЙ БУСТ CS2 (Universal 1-Click Boost)   ", ImVec2(-1, 32))) {
         is_status_error = !opt.PerformFullBoost(status_banner);
         std::cout << "[CMD] " << status_banner << "\n";
     }
@@ -466,6 +518,189 @@ void Menu::RenderConfig() {
         is_status_error = !opt.RestoreVideoSettings(status_banner);
         std::cout << "[CMD] " << status_banner << "\n";
     }
+
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    ImGui::TextColored(ImVec4(0.0f, 0.85f, 1.0f, 1.0f), "Генератор параметров Sub-Tick & Steam Audio (CFG):");
+    if (ImGui::Button("Применить Sub-Tick сетевой CFG (buffer 0, rate 1M)", ImVec2(360, 28))) {
+        is_status_error = !opt.GenerateSubTickCfg(status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Оптимизировать Steam Audio (0% HRTF CPU)", ImVec2(310, 28))) {
+        is_status_error = !opt.ApplySteamAudioOptimizations(status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+}
+
+void Menu::RenderNetwork() {
+    auto& opt = Optimizer::Get();
+    auto& net = opt.GetNetworkOptimizer();
+
+    ImGui::TextColored(ImVec4(0.0f, 0.85f, 1.0f, 1.0f), "Оптимизация сетевого стека Sub-Tick (Низкая задержка пакетов):");
+    ImGui::TextWrapped("Windows по умолчанию задерживает мелкие сетевые пакеты (алгоритм Нейгла) и троттлит сетевой ввод-вывод при воспроизведении мультимедиа (MMCSS). Данные твики гарантируют мгновенную отправку саб-тик тиков CS2.");
+
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    // 1. Nagle Algorithm
+    bool nagleDisabled = net.IsNagleDisabled();
+    if (nagleDisabled) {
+        ImGui::TextColored(ImVec4(0.3f, 0.95f, 0.4f, 1.0f), "[ОТКЛЮЧЕН] Алгоритм Нейгла (TcpAckFrequency = 1, TCPNoDelay = 1, DelAckTicks = 0)");
+    } else {
+        ImGui::TextColored(ImVec4(0.9f, 0.6f, 0.3f, 1.0f), "[СТАНДАРТ] Алгоритм Нейгла активен (возможна задержка отправки пакетов до 200 мс)");
+    }
+
+    if (ImGui::Button("Отключить алгоритм Нейгла (TCPNoDelay / AckFreq=1)", ImVec2(400, 30))) {
+        is_status_error = !net.DisableNagleAlgorithm(status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Убирает задержку сборки пакетов на всех активных сетевых адаптерах в реестре HKLM.");
+    }
+
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    // 2. MMCSS Network Throttling
+    bool mmcssRemoved = net.IsMmcSSThrottlingRemoved();
+    if (mmcssRemoved) {
+        ImGui::TextColored(ImVec4(0.3f, 0.95f, 0.4f, 1.0f), "[ОТКЛЮЧЕН] Сетевой троттлинг MMCSS (NetworkThrottlingIndex = 0xFFFFFFFF, SystemResponsiveness = 0)");
+    } else {
+        ImGui::TextColored(ImVec4(0.9f, 0.6f, 0.3f, 1.0f), "[СТАНДАРТ] Сетевой троттлинг MMCSS активен (ограничение до 10 пакетов/мс)");
+    }
+
+    if (ImGui::Button("Снять сетевой троттлинг MMCSS (0xFFFFFFFF & SystemResponsiveness=0)", ImVec2(460, 30))) {
+        is_status_error = !net.RemoveMmcSSNetworkThrottling(status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Отключает ограничение пропускной способности сети при фоновом аудио/видео (Discord, YouTube).");
+    }
+
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    // Action buttons
+    if (ImGui::Button("Применить ВСЕ сетевые твики (Sub-Tick Network Boost)", ImVec2(390, 32))) {
+        is_status_error = !net.ApplyAllNetworkTweaks(status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+
+    ImGui::SameLine();
+
+    if (ImGui::Button("Восстановить стандартные параметры сети", ImVec2(300, 32))) {
+        is_status_error = !net.RestoreNetworkDefaults(status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+}
+
+void Menu::RenderWindows() {
+    auto& opt = Optimizer::Get();
+    auto& win = opt.GetWindowsTweaks();
+
+    ImGui::TextColored(ImVec4(0.0f, 0.85f, 1.0f, 1.0f), "Системные твики задержек Windows & DWM (Устранение 1% Low фризов):");
+    ImGui::TextWrapped("Устраняет микрозадержки Windows 10/11: хуки Xbox GameBar, квантование планировщика CPU, парковку процессорных ядер и принудительную оконную композицию DWM.");
+
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    // 1. GameBarPresenceWriter
+    bool gbDisabled = win.IsGameBarDisabled();
+    if (gbDisabled) {
+        ImGui::TextColored(ImVec4(0.3f, 0.95f, 0.4f, 1.0f), "[ОТКЛЮЧЕН] GameBarPresenceWriter & GameDVR (Хуки оверлея Xbox сняты)");
+    } else {
+        ImGui::TextColored(ImVec4(0.9f, 0.6f, 0.3f, 1.0f), "[АКТИВЕН] GameBarPresenceWriter (возможны просадки 1% Low на 10-15 мс)");
+    }
+
+    if (ImGui::Button("Отключить GameBarPresenceWriter & GameDVR", ImVec2(360, 28))) {
+        is_status_error = !win.DisableGameBarPresence(status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Устраняет фоновый процесс PresenceWriter, вызывающий статтеры при появлении врагов.");
+    }
+
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    // 2. Win32PrioritySeparation Scheduler Quantum
+    DWORD prio = win.GetWin32PrioritySeparation();
+    if (prio == 0x26) {
+        ImGui::TextColored(ImVec4(0.3f, 0.95f, 0.4f, 1.0f), "[ОПТИМАЛЬНО] Win32PrioritySeparation = 0x26 (38 dec: короткие переменные кванты 3:1)");
+    } else {
+        ImGui::TextColored(ImVec4(0.9f, 0.6f, 0.3f, 1.0f), "[СТАНДАРТ] Win32PrioritySeparation = 0x%02X (%u dec)", prio, prio);
+    }
+
+    if (ImGui::Button("Установить квант планировщика 0x26 (38 dec)", ImVec2(360, 28))) {
+        is_status_error = !win.SetWin32PrioritySeparation(0x26, status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Короткие переменные кванты обеспечивают максимальную отзывчивость активного игрового окна и мыши.");
+    }
+
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    // 3. CPU Core Unparking
+    ImGui::TextColored(ImVec4(0.0f, 0.85f, 1.0f, 1.0f), "Отключение парковки ядер CPU (CPMINCORES 100%):");
+    ImGui::TextWrapped("Предотвращает уход ядер процессора в глубокие C-state во время раунда, устраняя задержку пробуждения ядер.");
+
+    if (ImGui::Button("Отключить парковку ядер (100% CPMINCORES)", ImVec2(340, 28))) {
+        is_status_error = !win.SetCoreUnparking(true, status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Вернуть парковку по умолчанию", ImVec2(240, 28))) {
+        is_status_error = !win.SetCoreUnparking(false, status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    // 4. Fullscreen Optimizations Bypass
+    bool fsoDisabled = win.IsFullscreenOptimizationDisabled();
+    if (fsoDisabled) {
+        ImGui::TextColored(ImVec4(0.3f, 0.95f, 0.4f, 1.0f), "[ОТКЛЮЧЕНО] Fullscreen Optimizations (iFlip аппаратный вывод активен)");
+    } else {
+        ImGui::TextColored(ImVec4(0.9f, 0.6f, 0.3f, 1.0f), "[СТАНДАРТ] Fullscreen Optimizations активны в Windows DWM");
+    }
+
+    if (ImGui::Button("Отключить Fullscreen Optimizations для CS2", ImVec2(360, 28))) {
+        is_status_error = !win.SetDisableFullscreenOptimizations("", true, status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Включить обратно", ImVec2(160, 28))) {
+        is_status_error = !win.SetDisableFullscreenOptimizations("", false, status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    // Global Action Buttons
+    if (ImGui::Button("Применить ВСЕ твики Windows", ImVec2(260, 32))) {
+        is_status_error = !win.ApplyAllTweaks("", status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Восстановить стандартные параметры Windows", ImVec2(320, 32))) {
+        is_status_error = !win.RestoreAllDefaults(status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
 }
 
 void Menu::RenderCleaner() {
@@ -497,21 +732,46 @@ void Menu::RenderCleaner() {
 void Menu::RenderLatency() {
     auto& opt = Optimizer::Get();
 
-    ImGui::TextColored(ImVec4(0.0f, 0.85f, 1.0f, 1.0f), "Высокоточный таймер Windows (1.0ms Resolution):");
-    ImGui::TextWrapped("Снижает квант планировщика с 15.6 мс до 1.0 мс, уменьшая DPC-задержки и инпут лаг мыши.");
+    ImGui::TextColored(ImVec4(0.0f, 0.85f, 1.0f, 1.0f), "Высокоточный таймер Windows (0.5ms / 1.0ms Resolution):");
+    ImGui::TextWrapped("Снижает квант планировщика с 15.6 мс до 0.5 мс через NtSetTimerResolution, минимизируя вариативность задержек мыши и тиков саб-тика.");
 
     ImGui::Spacing();
-    bool timerActive = opt.IsHighPrecisionTimerActive();
-    if (timerActive) {
-        ImGui::TextColored(ImVec4(0.3f, 0.95f, 0.4f, 1.0f), "[АКТИВЕН] Таймер Windows: 1.0 ms");
+    bool is05ms = opt.IsTimer05msActive();
+    if (is05ms) {
+        ImGui::TextColored(ImVec4(0.3f, 0.95f, 0.4f, 1.0f), "[АКТИВЕН] Таймер Windows: 0.5 ms (Динамический трекинг фокуса cs2.exe)");
     } else {
         ImGui::TextColored(ImVec4(0.9f, 0.6f, 0.3f, 1.0f), "[ОТКЛЮЧЕН] Таймер в стандартном режиме (15.6 ms)");
     }
 
-    if (ImGui::Button(timerActive ? "Отключить 1ms таймер" : "Включить 1ms таймер", ImVec2(240, 28))) {
-        opt.EnableHighPrecisionTimer(!timerActive);
-        status_banner = !timerActive ? "1.0ms таймер активирован." : "Таймер возвращен в стандартный режим.";
+    if (ImGui::Button(is05ms ? "Отключить 0.5ms таймер" : "Включить 0.5ms таймер", ImVec2(240, 28))) {
+        opt.SetTimerResolution05ms(!is05ms);
+        if (!is05ms) {
+            opt.StartDynamicFocusTracking();
+            status_banner = "0.5ms таймер активирован с динамическим отслеживанием фокуса CS2.";
+        } else {
+            opt.StopDynamicFocusTracking();
+            status_banner = "Таймер возвращен к стандартному разрешению ОС.";
+        }
         is_status_error = false;
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+
+    ImGui::Spacing();
+    ImGui::Separator();
+    ImGui::Spacing();
+
+    // CPU Affinity & Topology Isolation
+    ImGui::TextColored(ImVec4(0.0f, 0.85f, 1.0f, 1.0f), "Оптимизация топологии ядер CPU (Intel P-Cores & AMD Ryzen X3D CCD0):");
+    ImGui::TextWrapped("Привязывает cs2.exe к производительным P-ядрам на Intel Alder/Raptor Lake или изолирует процесс на кристалле CCD0 с 3D V-Cache на AMD Ryzen (7900X3D/7950X3D).");
+
+    ImGui::Spacing();
+    if (ImGui::Button("Применить оптимальное аффинити ядер для CS2", ImVec2(370, 28))) {
+        is_status_error = !opt.ApplyOptimalCpuAffinity(status_banner);
+        std::cout << "[CMD] " << status_banner << "\n";
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Сбросить аффинити", ImVec2(180, 28))) {
+        is_status_error = !opt.RestoreDefaultCpuAffinity(status_banner);
         std::cout << "[CMD] " << status_banner << "\n";
     }
 

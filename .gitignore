@@ -1,0 +1,13 @@
+build/
+*.obj
+*.iobj
+*.ipdb
+*.tlog
+*.log
+*.pdb
+__pycache__/
+*.pyc
+out.txt
+tests/e2e/cxx_out.txt
+tests/e2e/*.obj
+tests/e2e/*.exe

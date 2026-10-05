@@ -5,6 +5,8 @@
 enum class Tab {
     QUICK_BOOST,
     CONFIG,
+    NETWORK,
+    WINDOWS,
     CLEANER,
     LATENCY,
     SAFETY
@@ -26,6 +28,8 @@ private:
     static void SetupStyles();
     static void RenderQuickBoost();
     static void RenderConfig();
+    static void RenderNetwork();
+    static void RenderWindows();
     static void RenderCleaner();
     static void RenderLatency();
     static void RenderSafety();

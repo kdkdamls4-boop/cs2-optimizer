@@ -1,175 +1,120 @@
-# Handoff Report: Codebase Survey & Architectural Analysis
+# Handoff Report: Architecture & Build Setup Survey (Explorer 1)
 
-**Agent**: Explorer Survey 1 (`explorer_survey_1`)  
-**Project**: `cs2-optimizer` (`C:\Users\User\Desktop\Projects\cs2-optimizer`)  
-**Date**: 2026-10-05  
+**Agent**: Explorer Survey 1 (`explorer_survey_1`) — Architecture & Build Explorer  
+**Mission**: Autonomous Night Sprint — Survey & Architectural Integration Planning  
+**Working Directory**: `C:\Users\User\Desktop\Projects\cs2-optimizer\.agents\teamwork\explorer_survey_1`  
+**Date**: 2026-10-05T20:00:00Z  
 
 ---
 
 ## 1. Observation
 
-### 1.1 Codebase Inventory
-The project tree at `C:\Users\User\Desktop\Projects\cs2-optimizer` contains the following files and directories:
+1. **Source Code Structure & Existing Components**:
+   - `src/main.cpp` (183 lines): Implements console setup, 1ms `timeBeginPeriod(1)`, DX11 overlay lifecycle via `Window`, frame pacing using `CreateWaitableTimerExW` (`CREATE_WAITABLE_TIMER_HIGH_RESOLUTION`) at 120 FPS target, hotkey polling for `VK_RSHIFT`, `VK_INSERT`, `VK_END` (ignoring `VK_LSHIFT`), and ImGui render loop.
+   - `src/core/Optimizer.hpp` (142 lines) & `src/core/Optimizer.cpp` (1334 lines): Core optimization singleton. Manages `HardwareInfo` (CPUID, DXGI GPU adapter, RAM, display settings, Intel Hybrid / AMD Ryzen classification), Valve KeyValues atomic parser/writer with golden master `.bak` backups (`ApplyKeyValuesSettings`), custom resolution presets (Native, 1280x960 4:3 stretched, 1080x950, 1024x768), Extreme LOD potato mode (KeyValues + `cs2_fps_boost.cfg` + driver registry `TextureLODBias`), basic process priority via `OpenProcess(PROCESS_SET_INFORMATION, FALSE, pid)`, IFEO priority, shader cache cleanup, and working set RAM trimming (`SetProcessWorkingSetSize`).
+   - `src/framegen/FrameGenerator.hpp` (120 lines) & `src/framegen/FrameGenerator.cpp` (450+ lines) & `src/framegen/FrameGenShader.h`: Universal Frame Generation engine using `IDXGIOutputDuplication`, 2-slot GPU VRAM ring buffer (`m_ringTextures[2]`), optical flow / temporal blending HLSL shader, and lock-free atomic telemetry (`m_baseFps`, `m_genFps`, `m_frametimeMs`, `m_cpuUsagePercent`).
+   - `src/gui/Window.hpp` (41 lines) & `src/gui/Window.cpp`: Win32 layered transparent window (`WS_EX_TOPMOST | WS_EX_LAYERED | WS_EX_TRANSPARENT`), D3D11 device creation, and dynamic clickthrough handling.
+   - `src/gui/Menu.hpp` (33 lines) & `src/gui/Menu.cpp` (631 lines): ImGui tabbed interface (`QUICK_BOOST`, `CONFIG`, `CLEANER`, `LATENCY`, `SAFETY`), dedicated controls for LOD, FrameGen x2/x3, resolution presets, and persistent compact HUD in top-left ($210 \times 82$ px).
+   - `src/external/imgui/`: Full Dear ImGui library with Win32 and DX11 backends.
 
-- **Solution & Project Files**:
-  - `cs2-optimizer.sln`: Visual Studio 2022 solution file (Format Version 12.00, Project GUID `{A8B2C3D4-E5F6-4A1B-9C8D-0E1F2A3B4C5D}`).
-  - `cs2-optimizer.vcxproj`: MSBuild C++ project targeting `v143` (VS2022), C++20 (`stdcpp20`), Unicode character set, SubSystem `Console`.
-- **Source Code (`src/`)**:
-  - `src/main.cpp` (132 lines, 5,320 bytes): Console entry point, hardware telemetry initialization, overlay window spawn, hotkey polling loop (`VK_INSERT`, `VK_RSHIFT`, `VK_END`), ImGui render loop, clean teardown.
-  - `src/core/Optimizer.hpp` (90 lines, 3,046 bytes): Definition of `Optimizer` singleton and `HardwareInfo` struct.
-  - `src/core/Optimizer.cpp` (720 lines, 27,566 bytes): Telemetry detection (`DetectCpu`, `DetectGpu`, RAM, CS2 process search), registry discovery of Steam and CS2 install paths, `cs2_video.txt` optimizer, `cs2_fps_boost.cfg` installer, 1.0ms timer (`timeBeginPeriod`), Standby RAM trimmer (`SetProcessWorkingSetSize`), Shader cache cleaner (DirectX, Intel, NVIDIA, AMD, Steam), Windows IFEO / `SetPriorityClass` priority tweaks.
-  - `src/gui/Window.hpp` (41 lines, 917 bytes) & `src/gui/Window.cpp` (208 lines, 5,815 bytes): Win32 layered transparent window creation (`WS_EX_TOPMOST | WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_TOOLWINDOW`), Direct3D 11 device and swap chain (`D3D11CreateDeviceAndSwapChain`), DWM glass extension (`DwmExtendFrameIntoClientArea`), ImGui Win32 & DX11 backend initialization, clickthrough management.
-  - `src/gui/Menu.hpp` (31 lines, 537 bytes) & `src/gui/Menu.cpp` (434 lines, 20,682 bytes): ImGui style setup (dark/blue theme matching `cs2-external`), Russian UI tabs (`QUICK_BOOST`, `CONFIG`, `CLEANER`, `LATENCY`, `SAFETY`), buttons for 1-Click Boost, config install, RAM cleaning, shader cache cleaning, priority setting.
-  - `src/assets/fonts/Icons.h` (483 lines, 34,830 bytes) & `src/assets/fonts/WeaponIcons.h` (4,402 lines, 325,976 bytes): Embedded binary icon fonts.
-  - `src/external/imgui/`: Full Dear ImGui library (v1.90+ style) with `imgui.cpp`, `imgui_draw.cpp`, `imgui_tables.cpp`, `imgui_widgets.cpp`, and backends `imgui_impl_win32.cpp`, `imgui_impl_dx11.cpp`.
-- **Existing Build Artifacts**:
-  - `bin/Release/cs2-optimizer.exe` (644,608 bytes, built 05.10.2026 14:58).
-  - `build/Release/`: Object files (`main.obj`, `Optimizer.obj`, `Window.obj`, `Menu.obj`, `imgui*.obj`), precompiled tracking logs, and recipes.
-- **Documentation**:
-  - `README.md` (64 lines, 4,043 bytes): Overview of the standalone optimizer, CPU-Z hardware target profile (Intel Core i5-1240P, Intel Iris Xe GT2 80 EU, 16 GB DDR4), Faceit & VAC safety rules.
+2. **Build Configuration & Project Files**:
+   - `cs2-optimizer.sln`: Visual Studio 2022 Solution file targeting `Debug|x64` and `Release|x64`.
+   - `cs2-optimizer.vcxproj` (115 lines):
+     - PlatformToolset: `v143` (MSVC 14.44.35207).
+     - Target OS / Platform: `x64` native, `<WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>`.
+     - Language Standard: `<LanguageStandard>stdcpp20</LanguageStandard>` (C++20).
+     - Character Set: `Unicode`.
+     - Subsystem: `Console`.
+     - Includes: `$(ProjectDir)src`, `$(ProjectDir)src\external\imgui`, `$(ProjectDir)src\external\imgui\backends`.
+     - Linked Dependencies: `d3d11.lib;dxgi.lib;dwmapi.lib;winmm.lib;psapi.lib;shell32.lib;user32.lib;gdi32.lib;ole32.lib;advapi32.lib;d3dcompiler.lib`.
+     - ItemGroups: Explicit list of `.cpp` and `.hpp` files under `src/`.
 
-### 1.2 Toolchain & Build System Environment
-Direct execution verified:
-- MSBuild location: `C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe`
-- Version: `17.14.60+43b635718` (.NET Framework 17.14.60.43110).
-- Windows SDK: Windows 10/11 SDK installed (`10.0.26100.0`), containing `d3dcompiler.lib`, `d3d11.lib`, `dxgi.lib`, `dwmapi.lib`.
-- Compilation status: `msbuild cs2-optimizer.vcxproj /p:Configuration=Release /p:Platform=x64 /nologo /v:m` succeeds with **0 errors and 0 warnings**.
-- Additional linked libraries: `d3d11.lib;dxgi.lib;dwmapi.lib;winmm.lib;psapi.lib;shell32.lib;user32.lib;gdi32.lib;ole32.lib;advapi32.lib`.
+3. **Live Build Verification**:
+   - Tool Command:
+     ```powershell
+     & "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" cs2-optimizer.sln /p:Configuration=Release /p:Platform=x64 -m
+     ```
+   - Build Output:
+     ```
+     cs2-optimizer.vcxproj -> C:\Users\User\Desktop\Projects\cs2-optimizer\bin\Release\cs2-optimizer.exe
+     Сборка успешно завершена.
+         Предупреждений: 0
+         Ошибок: 0
+     Прошло времени 00:00:08.79
+     ```
+   - Exit Code: `0`. Binary generated: `bin\Release\cs2-optimizer.exe` ($3,546,624$ bytes).
 
-### 1.3 System Hardware & Target Environment Verification
-From Windows registry and local filesystem queries:
-- GPU: `Intel(R) Iris(R) Xe Graphics`, Driver Version `32.0.101.7088`.
-- Display Adapter Registry Key: `HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000`.
-- CS2 Configuration Files:
-  - `C:\Program Files (x86)\Steam\userdata\<account>\730\local\cfg\cs2_video.txt` present across multiple Steam accounts.
-  - `C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive\game\csgo\cfg\` contains `cs2_fps_boost.cfg` and `autoexec.cfg`.
-
-### 1.4 Code-Level Gap Analysis Against Requirements
-
-| Requirement | Description in ORIGINAL_REQUEST.md | Current Implementation Status in Codebase | Gap / Missing Elements |
-|---|---|---|---|
-| **R1.1** | Custom Resolution `1080x950` in `cs2_video.txt` | `Optimizer::OptimizeVideoSettings` (lines 303–314) sets graphics parameters but does NOT touch `setting.defaultres` or `setting.defaultresheight`. Currently sets resolution to whatever the user had (1280x960). | Missing automatic configuration of `setting.defaultres "1080"`, `setting.defaultresheight "950"`, `setting.fullscreen "0"`, `setting.nowindowborder "1"`. |
-| **R1.2** | Full disable of heavy HDR passes (`videocfg_hdr_detail -1`), dynamic shadows, Ambient Occlusion, and enabling FSR | In `Optimizer.cpp` lines 306–310: shadows, dynamic shadows, and AO are set to "0", FSR to "2". However, `"setting.videocfg_hdr_detail"` is NOT present in `optimalSettings`. | Missing `"setting.videocfg_hdr_detail" "-1"` in `Optimizer::OptimizeVideoSettings`. |
-| **R1.3** | Extreme Potato / LOD Bias without `sv_pure 1` kick (driver/DirectX/engine level, no `.vpk` modification) | No LOD Bias functionality exists in the codebase. Only standard low settings in `cs2_video.txt`. | Missing software mechanism to force minimum texture LOD bias (Intel driver registry keys + engine texture budget convars + `cs2_video.txt` texture detail `0` and memory level `0`). |
-| **R1.4** | Anti-Cheat Safety & `sv_pure 1` compliance | Confirmed: Zero calls to `ReadProcessMemory` or `WriteProcessMemory`. `OpenProcess` only used with `PROCESS_SET_INFORMATION` (line 443) and `PROCESS_SET_QUOTA` (line 600). No DLL injection. | Fully compliant with zero memory access. |
-| **R2.1** | External Frame Generation (Universal FG x2/x3) via DXGI Desktop Duplication (`IDXGIOutputDuplication`) / Window Capture | No capture module and no frame generation code exists. | Completely missing: needs `FrameGenerator` module (`IDXGIOutputDuplication` capture, double-buffering, adaptive temporal interpolation shader). |
-| **R2.2** | Double visual frame rate with $\le 1$ frame buffer latency | No frame interpolation shader or frame pacing pipeline exists. | Completely missing: needs D3D11 interpolation shader and double-buffer presentation pipeline. |
-| **R2.3** | Zero mouse cursor artifacts and $< 7\%$ CPU load | No cursor exclusion or low-CPU GPU-driven presentation exists. In `main.cpp` (lines 117–119), loop sleeps 15 ms when menu is closed (`std::this_thread::sleep_for(15ms)`), capping presentation to 60 FPS. | Render loop must support high-frequency presentation when Frame Gen is active. Desktop Duplication natively isolates hardware mouse cursor. |
-| **R3.1** | Menu Toggles (`[RIGHT SHIFT]` / `[INSERT]`): "Экстремальный LOD (Пластилиновые текстуры)", "Генерация кадров (Frame Gen x2)", "Применить разрешение 1080x950", "Вернуть на дефолт" | In `Menu.cpp`, existing tabs only offer 1-Click Boost, CFG, Cleaner, Latency, and Safety. The requested 4 specific buttons/toggles are absent or only partially implemented (only basic default restore exists). | Missing dedicated controls in `Menu.cpp` for Extreme LOD toggle, Frame Gen x2 toggle, and Apply 1080x950 button. |
-| **R3.2** | Compact HUD counter: in-game FPS and Frametime (ms) | `Menu::RenderStartupHelp` only shows a startup banner. No real-time FPS or frametime HUD exists. | Missing compact HUD overlay (Base FPS, Generated FPS, Frametime ms, Frame Gen badge) rendered on transparent overlay. |
+4. **Test Suite Baseline**:
+   - Tool Command: `python tests/e2e/run_tests.py`
+   - Test Results: 183 Python tests + 5 native C++ tests = **188 Total Tests Run in 2.898s**. All 188 passed with 0 failures and 0 errors.
 
 ---
 
 ## 2. Logic Chain
 
-1. **Build and Ecosystem Feasibility**:
-   - *Observation*: Project compiles with MSBuild 17.14, toolset `v143`, C++20, linking `d3d11.lib` and `dxgi.lib`. Windows SDK 10.0.26100.0 is present with `d3dcompiler.lib`.
-   - *Inference*: The project environment has all required libraries and SDKs to compile DXGI Desktop Duplication, Direct3D 11 shaders, and HLSL compilation without external third-party dependencies.
+1. **Architecture Scalability & Modularity**:
+   - *Observation 1*: `src/core/Optimizer.cpp` is currently 1,334 lines long and already handles hardware detection, Steam discovery, KeyValues parsing, config generation, and registry tweaks.
+   - *Logic*: Introducing all six backlog modules (0.5ms timer thread, CPU P-core/CCD0 topology & affinity, 30s background Auto-ISLC RAM cleaner, Nagle & MMCSS registry manager, Windows DWM/scheduler tweaks, Steam Audio CFG generator) into `Optimizer.cpp` would create an unmaintainable 3,500+ line monolith.
+   - *Logic*: Adopting a **Modular Subsystem Architecture with `Optimizer` as a Facade** allows each subsystem to reside in dedicated files (`SystemTimer.*`, `CpuAffinity.*`, `MemoryCleaner.*`, `NetworkOptimizer.*`, `WindowsTweaks.*`, `ConfigGenerator.*`). This cleanly decouples business logic, isolates threading models, and facilitates concurrent development by builder agents with zero merge conflicts.
 
-2. **Compliance with Anti-Cheat and `sv_pure 1`**:
-   - *Observation*: `sv_pure 1` on official Valve and Faceit servers computes SHA/CRC hashes of files in `game/csgo/` (specifically `.vpk`, `.vtex_c`, `.vmat_c`). Faceit Anti-Cheat blocks unsigned DLL injection and monitors `OpenProcess(PROCESS_VM_READ | PROCESS_VM_WRITE | PROCESS_ALL_ACCESS)`.
-   - *Inference*: To guarantee 100% `sv_pure 1` passage and 100% Faceit AC safety, LOD Bias and resolution modifications CANNOT modify any `.vpk` file or hook game memory.
-   - *Inference*: The only safe and effective mechanisms are:
-     1. User-level game settings in `cs2_video.txt` (`videocfg_hdr_detail "-1"`, `videocfg_texture_detail "0"`, `gpu_mem_level "0"`, `defaultres "1080"`, `defaultresheight "950"`).
-     2. Source 2 official console variables in `cs2_fps_boost.cfg` (`r_lod "2"`, `r_rootlod "2"`, `r_player_visibility_mode "0"`, `cl_player_model_custom_texture "0"`).
-     3. Intel Graphics Driver registry parameters under `HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000` (`TextureLODBias`, `MipMapDetail`), which instruct the Intel D3D user-mode driver (`igdde64.dll`) to clamp or bias texture mipmaps at the GPU driver stage, completely bypassing `sv_pure 1`.
+2. **Build System Adequacy**:
+   - *Observation 2 & 3*: The project compiles with MSVC v143 and C++20 with 0 errors. The existing link libraries include `winmm.lib`, `psapi.lib`, `advapi32.lib`, `user32.lib`, and `d3d11.lib`.
+   - *Logic*: The new backlog features require Win32 APIs for registry manipulation (`advapi32.lib`), process working set / priority / affinity (`psapi.lib`, `kernel32.lib`), window focus polling (`user32.lib`), and multimedia timer (`winmm.lib`). Undocumented NT functions (`NtSetTimerResolution`, `NtQueryTimerResolution`, `NtSetSystemInformation`) can be loaded dynamically via `GetProcAddress(GetModuleHandleW(L"ntdll.dll"), ...)`.
+   - *Conclusion*: **Zero new third-party libraries or linker flags are required.** The only necessary change to `cs2-optimizer.vcxproj` is appending the new `.cpp` and `.hpp` files into the existing `<ClCompile>` and `<ClInclude>` ItemGroups.
 
-3. **External Frame Generation (R2) Feasibility**:
-   - *Observation*: `Window.cpp` already establishes a top-most transparent layered Direct3D 11 window with `device`, `device_context`, and `swap_chain`.
-   - *Inference*: An external Frame Generator module can query `IDXGIOutputDuplication` directly from `Window::device`.
-   - *Inference*: In DXGI Desktop Duplication (`AcquireNextFrame`):
-     - The desktop frame is acquired directly into a GPU `ID3D11Texture2D` with zero CPU copy overhead.
-     - Hardware mouse cursor shape/position is provided separately in `DXGI_OUTDUPL_FRAME_INFO` and is NOT baked into the captured texture, guaranteeing **zero cursor ghosting or distortion during frame interpolation**.
-     - A 2-frame circular buffer ($F_{t-1}, F_t$) provides exactly 1 frame of buffering latency.
-     - A lightweight D3D11 pixel/compute shader interpolates intermediate frames ($F_{interp} = \text{AdaptiveBlend}(F_{t-1}, F_t)$). Because the Intel Iris Xe has 80 Execution Units and this operation takes $< 0.4$ ms of GPU compute and $< 0.1\%$ CPU time, this meets the $< 7\%$ CPU requirement with ample margin.
-     - The output swap chain can present at 120+ FPS via `swap_chain->Present(0, 0)` or dynamic VSync.
+3. **Anti-Cheat & Process Isolation Safety**:
+   - *Observation 1 & 4*: The current binary is 100% compliant with VAC and Faceit AC, making zero calls to `WriteProcessMemory`, `VirtualAllocEx`, or `CreateRemoteThread`, and only opening process handles with `PROCESS_SET_INFORMATION` (0x0200) and `PROCESS_SET_QUOTA | PROCESS_QUERY_LIMITED_INFORMATION` (0x1100).
+   - *Logic*: To maintain complete Faceit AC and VAC compliance, the new CPU affinity and priority logic must strictly request only `PROCESS_SET_INFORMATION | PROCESS_QUERY_LIMITED_INFORMATION` (mask `0x1200`), completely avoiding `PROCESS_VM_READ` (0x0010), `PROCESS_VM_WRITE` (0x0020), `PROCESS_VM_OPERATION` (0x0008), and `PROCESS_ALL_ACCESS` (0x1FFFFF).
 
-4. **HUD and Menu Integration (R3)**:
-   - *Observation*: `Window::StartRender()` / `Window::EndRender()` already invokes ImGui rendering each loop tick.
-   - *Inference*: A compact HUD displaying Base FPS, Generated FPS, and Frametime ms can be rendered using `ImGui::GetBackgroundDrawList()` so it remains visible even when the configuration menu is toggled off.
+4. **GUI Profile Unification**:
+   - *Observation 1*: `Menu.cpp` currently features 5 tabs and dedicated controls for LOD, FrameGen, and resolution presets.
+   - *Logic*: The backlog requirements for 1-click profiles («Турнир / Киберспорт (Zero Latency)» vs «Экстремальный FPS (Potato Boost)») can be seamlessly integrated into the `QUICK_BOOST` tab, backed by the new `ConfigGenerator` and `Optimizer` facade methods, accompanied by a comprehensive `1-Click Restore` action.
 
 ---
 
 ## 3. Caveats
 
-1. **Display Refresh Rate vs Frame Generation**:
-   - The user's laptop (ASUS Vivobook 14 X1402ZA) features an integrated display that is typically 60 Hz (some variants 90 Hz). When doubling frames from 60 to 120 FPS on a 60 Hz panel, presentation without tearing requires either DWM compositor presentation or `DXGI_SWAP_EFFECT_FLIP_DISCARD` with `Present(0, 0)`. On an external 120/144 Hz monitor, it renders at native 120/144 visual FPS.
-2. **Desktop Duplication Window Mode**:
-   - `IDXGIOutputDuplication` captures the desktop output. If CS2 is running in Fullscreen Exclusive mode, DXGI duplication may return `DXGI_ERROR_ACCESS_LOST`. CS2 should run in "Windowed Borderless" (`setting.fullscreen "0"`, `setting.nowindowborder "1"`), which is standard for competitive gaming and custom resolutions.
-3. **Registry Write Permissions**:
-   - Writing to `HKLM\SYSTEM\CurrentControlSet\Control\Class\...` (Intel driver registry) requires Administrator privileges. The application must handle privilege elevation or graceful fallback to engine-level LOD bias if run without admin rights.
+1. **Elevation (UAC) Requirements**:
+   - System-wide registry tweaks (`HKLM` keys for MMCSS `NetworkThrottlingIndex`, TCP `TcpAckFrequency`/`TCPNoDelay`, and `Win32PrioritySeparation`), power scheme adjustments via `powercfg`, and standby list purging require elevated Administrator privileges. All code paths must handle `ERROR_ACCESS_DENIED` gracefully, providing status feedback without crashing.
+2. **Hardware Specificity for Core Affinity**:
+   - P-Core mask generation relies on Intel Alder Lake / Raptor Lake hybrid architecture topology, while CCD0 isolation relies on dual-CCD AMD Ryzen X3D architecture. On CPUs with homogeneous topologies (e.g. standard AMD Ryzen 7800X3D single CCD, or older quad-core CPUs), affinity masking should gracefully default to all available logical threads to prevent artificial performance degradation.
+3. **Dynamic NT Function Fallbacks**:
+   - `NtSetTimerResolution` and `NtSetSystemInformation` must be guarded by null-check verification of `GetProcAddress` results and fall back to standard Win32 equivalents (`timeBeginPeriod(1)` and `EmptyWorkingSet`) if resolution fails.
 
 ---
 
-## 4. Conclusion & Architectural Recommendations
+## 4. Conclusion
 
-The codebase has a clean foundation (Win32 windowing, D3D11 setup, ImGui menu, system tweaks) and compiles cleanly. However, none of the three core requirements (R1 custom 1080x950 / extreme LOD, R2 external frame generation x2, R3 menu toggles / HUD counters) are currently implemented.
-
-### Proposed Architecture for Implementation:
-
-```
-cs2-optimizer/
-├── src/
-│   ├── main.cpp                     <- Main loop with high-refresh presentation when FG is active
-│   ├── core/
-│   │   ├── Optimizer.hpp / .cpp     <- Added: ApplyResolution1080x950, SetExtremeLOD, videocfg_hdr_detail -1
-│   ├── framegen/                    <- NEW MODULE
-│   │   ├── FrameGenerator.hpp       <- FrameGenerator class definition
-│   │   ├── FrameGenerator.cpp       <- IDXGIOutputDuplication capture, double-buffer, shader interpolation
-│   │   └── InterpolationShader.h    <- Embedded HLSL bytecode / shader string for adaptive temporal blend
-│   ├── gui/
-│   │   ├── Window.hpp / .cpp        <- Support for high-rate present and framegen texture blit
-│   │   ├── Menu.hpp / .cpp          <- 4 dedicated buttons/toggles + compact HUD counter (FPS, frametime)
-│   │   └── HUD.hpp / .cpp           <- Optional separate HUD renderer or integrated into Menu
-│   └── external/imgui/              <- Existing Dear ImGui
-```
-
-#### Key Implementation Actions:
-1. **Module `FrameGenerator` (`src/framegen/FrameGenerator.hpp` and `.cpp`)**:
-   - Initialize `IDXGIOutputDuplication` from `Window::device`.
-   - Maintain `m_prevTexture`, `m_currTexture`, `m_interpTexture`.
-   - Target CS2 client rect via `FindWindowA("SDL_app", "Counter-Strike 2")`.
-   - Implement adaptive motion-aware temporal interpolation pixel shader.
-   - Telemetry getters: `GetGameFPS()`, `GetOutputFPS()`, `GetFrametimeMs()`.
-2. **Optimizer Updates (`src/core/Optimizer.cpp`)**:
-   - Update `OptimizeVideoSettings` to include `"setting.videocfg_hdr_detail" "-1"`, `"setting.defaultres" "1080"`, `"setting.defaultresheight" "950"`, `"setting.fullscreen" "0"`, `"setting.nowindowborder" "1"`, `"setting.videocfg_texture_detail" "0"`, `"setting.gpu_mem_level" "0"`.
-   - Add `SetExtremeLOD(bool enable, std::string& status)`: sets Intel driver registry `TextureLODBias` / `MipMapDetail` and appends `r_lod 2`, `r_rootlod 2`, `r_player_visibility_mode 0` to `cs2_fps_boost.cfg`.
-   - Add `ApplyResolution1080x950(std::string& status)`: writes 1080x950 to all `cs2_video.txt` files and copies `-w 1080 -h 950` to clipboard.
-3. **Overlay & HUD Updates (`src/gui/Menu.cpp` & `Window.cpp`)**:
-   - In `Menu.cpp`: Add dedicated prominent controls:
-     - Button/Toggle: "Экстремальный LOD (Пластилиновые текстуры)"
-     - Button/Toggle: "Генерация кадров (Frame Gen x2)"
-     - Button: "Применить разрешение 1080x950"
-     - Button: "Вернуть на дефолт"
-   - Add real-time HUD (rendered via `ImGui::GetBackgroundDrawList()`):
-     - Displays `FPS: [Game] -> [Generated x2] | Frametime: [X.X ms] | [FG x2 ACTIVE]`.
-4. **Project File Update (`cs2-optimizer.vcxproj`)**:
-   - Add `src\framegen\FrameGenerator.cpp` and `src\framegen\FrameGenerator.hpp`.
-   - Add `d3dcompiler.lib` to `AdditionalDependencies` if runtime shader compilation is used.
+1. **Build Environment**: Fully validated and functional. MSBuild compiles `cs2-optimizer.sln` (Release x64) in 8.79s with 0 errors and 0 warnings.
+2. **Architecture Blueprint**: A 6-module subsystem structure under `src/core/` (`SystemTimer`, `CpuAffinity`, `MemoryCleaner`, `NetworkOptimizer`, `WindowsTweaks`, `ConfigGenerator`) coordinated by `Optimizer` Facade is designed and documented in `analysis.md`.
+3. **Build File Updates**: Specified exact XML additions for `cs2-optimizer.vcxproj`. No changes to external dependencies or link libraries are required.
+4. **Safety & Integration**: Verified 100% compliance with zero-injection, zero-memory-read/write, and `sv_pure 1` constraints.
 
 ---
 
 ## 5. Verification Method
 
-To independently verify all findings in this survey:
-
-1. **Verify Toolchain & Build**:
+1. **Build Verification**:
    ```powershell
-   & "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" C:\Users\User\Desktop\Projects\cs2-optimizer\cs2-optimizer.vcxproj /p:Configuration=Release /p:Platform=x64 /nologo /v:m
+   & "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" C:\Users\User\Desktop\Projects\cs2-optimizer\cs2-optimizer.sln /p:Configuration=Release /p:Platform=x64
    ```
-   *Expected outcome*: Compiles with 0 errors and 0 warnings to `bin\Release\cs2-optimizer.exe`.
+   *Expected Result*: Exits with code 0, 0 warnings, 0 errors, binary updated in `bin\Release\cs2-optimizer.exe`.
 
-2. **Verify Target Hardware & Driver Registry**:
+2. **Existing Test Suite Regression Check**:
    ```powershell
-   Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}\0000" | Select-Object DriverDesc, DriverVersion
+   python C:\Users\User\Desktop\Projects\cs2-optimizer\tests\e2e\run_tests.py
    ```
-   *Expected outcome*: `Intel(R) Iris(R) Xe Graphics`, version `32.0.101.7088`.
+   *Expected Result*: 188/188 tests pass in $< 3.5\text{ seconds}$.
 
-3. **Verify Existing `cs2_video.txt` Missing R1 Settings**:
+3. **Anti-Cheat Import & Handle Security Audit**:
    ```powershell
-   Get-Content "C:\Program Files (x86)\Steam\userdata\1589716496\730\local\cfg\cs2_video.txt" | Select-String "defaultres|videocfg_hdr_detail"
+   python C:\Users\User\Desktop\Projects\cs2-optimizer\tests\e2e\test_challenger2_ac_svpure.py
    ```
-   *Expected outcome*: Shows `defaultres "1280"` and `videocfg_hdr_detail "-1"`, confirming resolution 1080x950 is not yet set by default in the optimizer.
+   *Expected Result*: All 4 security audits pass with 0 forbidden APIs in IAT and 0 forbidden access masks in OpenProcess call sites.
 
-4. **Verify Absence of Frame Generation Code**:
-   Inspect `src/core/` and `src/gui/` to confirm that `IDXGIOutputDuplication`, interpolation shaders, and frame generation classes do not currently exist.
+4. **Inspection of Deliverable Files**:
+   - `analysis.md`: `C:\Users\User\Desktop\Projects\cs2-optimizer\.agents\teamwork\explorer_survey_1\analysis.md`
+   - `handoff.md`: `C:\Users\User\Desktop\Projects\cs2-optimizer\.agents\teamwork\explorer_survey_1\handoff.md`
+
+---
+*End of Handoff Report.*

@@ -34,9 +34,24 @@ enum class ResolutionPreset {
 
 namespace core {
 
+class SystemTimer;
+class CpuAffinity;
+class MemoryCleaner;
+class NetworkOptimizer;
+class ConfigGenerator;
+class WindowsTweaks;
+
 class Optimizer {
 public:
     static Optimizer& Get();
+
+    // Subsystem Accessors
+    SystemTimer& GetSystemTimer();
+    CpuAffinity& GetCpuAffinity();
+    MemoryCleaner& GetMemoryCleaner();
+    NetworkOptimizer& GetNetworkOptimizer();
+    ConfigGenerator& GetConfigGenerator();
+    WindowsTweaks& GetWindowsTweaks();
 
     // R1.1 & R1.2: Apply 1080x950 resolution, videocfg_hdr_detail -1, shadows/AO off, FSR
     bool ApplyResolution1080x950(std::string& statusMessage);
@@ -104,12 +119,51 @@ public:
     // Safely cleans non-critical standby RAM (without touching mouse/system drivers)
     bool CleanStandbyRAM(std::string& status_message);
 
-    // High precision multimedia timer management (timeBeginPeriod)
+    // High precision multimedia timer management (timeBeginPeriod / NtSetTimerResolution)
     void EnableHighPrecisionTimer(bool enable);
     bool IsHighPrecisionTimerActive() const { return timer_active; }
 
+    // R2: 0.5 ms System Timer & Dynamic Focus Tracking Facade
+    bool SetTimerResolution05ms(bool enable);
+    bool IsTimer05msActive() const;
+    void StartDynamicFocusTracking(unsigned long targetPid = 0);
+    void StopDynamicFocusTracking();
+    bool IsGameFocused() const;
+
+    // R3: CPU Core Affinity & Priority Facade
+    bool ApplyOptimalCpuAffinity(std::string& status_message);
+    bool RestoreDefaultCpuAffinity(std::string& status_message);
+
+    // R4: Memory Cleaner & Auto-ISLC Facade
+    bool PurgeStandbyList(std::string& status_message);
+    void StartAutoMemoryCleaner(uint64_t thresholdBytes = 1536ULL * 1024 * 1024, uint32_t intervalMs = 30000);
+    void StopAutoMemoryCleaner();
+    bool IsAutoMemoryCleanerRunning() const;
+
     // Performs full 1-click optimization
     bool PerformFullBoost(std::string& status_message);
+
+    // R5: Network Stack Facade
+    bool DisableNagleAlgorithm(std::string& statusMessage);
+    bool RemoveMmcSSNetworkThrottling(std::string& statusMessage);
+    bool RestoreNetworkDefaults(std::string& statusMessage);
+
+    // R5: Config Generator Facade
+    bool GenerateSubTickCfg(std::string& statusMessage);
+    bool ApplySteamAudioOptimizations(std::string& statusMessage);
+    bool RestoreConfigDefaults(std::string& statusMessage);
+
+    // R6: Windows Tweaks Facade
+    bool DisableGameBarPresence(std::string& statusMessage);
+    bool SetWin32PrioritySeparation(uint32_t value, std::string& statusMessage);
+    bool SetCoreUnparking(bool disableParking, std::string& statusMessage);
+    bool SetDisableFullscreenOptimizations(bool disable, std::string& statusMessage);
+    bool RestoreWindowsTweaksDefaults(std::string& statusMessage);
+
+    // R6: High-Level 1-Click Profile Orchestration
+    bool ApplyTournamentProfile(std::string& statusMessage);
+    bool ApplyExtremePotatoProfile(std::string& statusMessage);
+    bool RestoreAllSystemDefaults(std::string& statusMessage);
 
     // Status tracking for GUI
     bool is_config_installed = false;

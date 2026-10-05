@@ -33,3 +33,92 @@ Integrity mode: development
 - [ ] Проект успешно собирается через MSBuild (Release x64) с 0 ошибок.
 - [ ] Генератор кадров осуществляет захват и интерполяцию без артефактов курсора мыши и без нагрузки на CPU более 7%.
 - [ ] В меню отображается реальный FPS и задержка кадров.
+
+
+## 2026-10-05T18:58:10Z
+
+Реализация полного бэклога системного оптимизатора CS2 (из файла `TODO_QUEUE.md`) с интеграцией результатов DeepSearch: устранение инпут-лага, стабилизация 1% и 0.1% Low FPS, оптимизация сетевого саб-тика, DWM, таймеров 0.5 мс, Steam Audio и профилей в GUI, при 100% внешней изоляции и полной безопасности для Faceit AC и VAC.
+
+Working directory: C:\Users\User\Desktop\Projects\cs2-optimizer
+Integrity mode: development
+
+МАТРИЦА СУБ-АГЕНТОВ И МОДЕЛЕЙ:
+- Sentinel / Final Auditor: Claude Opus 5.5 (Thinking: High)
+- Builders / Orchestrator: Claude Sonnet 5.5 (Thinking: Med)
+- Explorers (поиск, чтение кода, grep): Gemini 3.8 Flash (Thinking: Low)
+
+## ПРАВИЛА АВТОНОМНОГО НОЧНОГО СПРИНТА:
+1. **Автономность**: работать в режиме non-interactive, не задавать уточняющих вопросов в чат, принимать решения на основе лучших системных практик Windows и Source 2.
+2. **Безопасность VAC & Faceit AC**: категорический запрет на любые внутриигровые инъекции, хуки или модификацию памяти `cs2.exe`. Все твики — исключительно на уровне ОС, реестра, планировщика CPU и конфигурационных файлов. Никаких правок `.vpk` файлов (защита от `sv_pure 1`).
+3. **Контроль зацикливаний (Doom Loop Guard)**: если тесты или сборка падают 2 раза подряд с одной ошибкой, прекратить попытки «в лоб», записать причину в `.agent/pitfall_registry.md` и сменить подход.
+4. **Фиксация прогресса**: после закрытия каждой задачи из `TODO_QUEUE.md` делать `git commit` с понятным сообщением (`feat: ...`) и отмечать пункт `[x]` в `TODO_QUEUE.md`.
+5. **Завершение спринта**:
+   - Прогнать все созданные и существующие тесты (unit + e2e).
+   - Сформировать подробный отчет о проделанной работе в `SPRINT_REPORT.md`.
+   - Провести аудит уязвимостей программы и составить перспективный план улучшений на утро.
+
+---
+
+## Requirements
+
+### R1. VAC Safety Audit & Zero-Injection Architecture
+- Провести строгий аудит кодовой базы: исключить любые опасные вызовы (`WriteProcessMemory`, `OpenProcess` с правами `PROCESS_ALL_ACCESS`, `CreateRemoteThread`, инъекции DLL, хуки драйверов).
+- Оптимизатор должен быть на 100% внешним: управление через легальные Win32 API, безопасный реестр, IFEO, мультимедиа-профиль и парсер конфигов Source 2.
+
+### R2. Windows 0.5 ms Timer Resolution & Dynamic Latency Management
+- Реализовать модуль системного таймера 0.5 ms (`NtSetTimerResolution` / `GlobalTimerResolutionRequests = 1` / `timeBeginPeriod`) во время работы игры для минимизации input lag и дисперсии фреймтайма.
+- Реализовать динамическую активацию по фокусу окна `cs2.exe` (`GetForegroundWindow()`) и автоматический сброс таймера к дефолту ОС при сворачивании (Alt+Tab) или выходе из CS2.
+
+### R3. CPU Core Affinity & Priority Manager (Intel Hybrid & AMD X3D)
+- Детектировать процесс `cs2.exe` и безопасно задавать приоритет (`HIGH_PRIORITY_CLASS` через легальный дескриптор `PROCESS_SET_INFORMATION`).
+- Автоматическая оптимизация топологии ядер:
+  - На гибридных процессорах Intel (12–14th Gen) привязывать `cs2.exe` к производительным P-ядрам (`ProcessorAffinity` mask).
+  - На двухчиплетных AMD Ryzen X3D (7900X3D/7950X3D) изолировать процесс на кристалле CCD0 с 3D V-Cache (устранение задержек Infinity Fabric до 70–80 нс).
+  - Исключить вредный флаг `-threads` для процессоров AMD, полагаясь на обновленный планировщик Source 2.
+
+### R4. RAM / Standby List Cleaner & Авто-ISLC
+- Реализовать фоновый поток очистки Standby List и Working Set кэша Windows (`EmptyWorkingSet`, `NtSetSystemInformation` SystemMemoryListInformation) без вмешательства в память самой игры.
+- Авто-триггер: очищать кэш перед матчем или автоматически раз в 30 секунд, если свободная память падает ниже 1.5 ГБ.
+
+### R5. Сетевой стек Sub-Tick & Разгрузка Steam Audio
+- **Сетевой стек**:
+  - Отключение алгоритма Нейгла (`TCPNoDelay = 1`, `TcpAckFrequency = 1` на сетевых интерфейсах) для мгновенной отправки пакетов саб-тика.
+  - Ликвидация сетевого троттлинга MMCSS (`NetworkThrottlingIndex = 0xFFFFFFFF`, `SystemResponsiveness = 0`).
+  - Генерация в `cs2_fps_boost.cfg` / `autoexec.cfg`: `cl_net_buffer_ticks 0` и `rate 1000000`.
+- **Steam Audio (разгрузка CPU до 10%)**:
+  - Интеграция в конфигурационный файл: `snd_steamaudio_enable_perspective_correction 0`, `snd_spatialize_lerp 0`, `snd_headphone_eq 0` (Natural), `voice_always_sample_mic false`. Запретить принудительное завышение `snd_mixahead`.
+
+### R6. Твики DWM/Windows & Разделение профилей в GUI
+- **Твики Windows**:
+  - Отключение `GameBarPresenceWriter.exe` через `ActivatableClassId` в реестре (ликвидация просадок 1% Low на 10–15 мс).
+  - Настройка планировщика `Win32PrioritySeparation = 0x26` (38 dec) для коротких переменных квантов 3:1.
+  - Отключение парковки ядер (`CPMINCORES 100%`) через `powercfg`.
+  - Отключение Fullscreen Optimizations (`~ DISABLEDXMAXIMIZEDWINDOWEDMODE`).
+- **Интерфейс оверлея (ImGui)**:
+  - Разделение профилей в 1 клик:
+    - *«Турнир / Киберспорт (Zero Latency)»*: 1280×960 4:3 stretched / Native, чистые текстуры, Frame Gen OFF, суб-тик CFG, приоритет High.
+    - *«Экстремальный FPS (Potato Boost)»*: 1080×950 / 1024×768, Экстремальный LOD (пластилин), FSR Performance, Frame Gen ON (x2/x3).
+  - Вкладки управления сетью, твиками задержек Windows, аудио и таймером.
+  - Кнопка «1-Click Restore» для отката всех твиков реестра и файлов.
+
+---
+
+## Acceptance Criteria
+
+### Сборка и компиляция
+- [ ] Проект успешно собирается через MSBuild (Release x64) с 0 ошибок и 0 критических предупреждений.
+- [ ] Исполняемый файл `bin\Release\cs2-optimizer.exe` обновлен и работоспособен.
+
+### Проверка безопасности VAC & Faceit AC
+- [ ] В кодовой базе отсутствуют вызовы `WriteProcessMemory`, `CreateRemoteThread`, `VirtualAllocEx` с правами записи кода.
+- [ ] Файлы `.vpk` игры остаются на 100% нетронутыми.
+- [ ] Все твики реестра и системы имеют гарантированную функцию отката в дефолт.
+
+### Функциональное тестирование и E2E
+- [ ] Все существующие E2E-тесты (188 тестов) и вновь добавленные тесты успешно проходят.
+- [ ] Добавлены тесты на логику детекта процессов, расчет аффинити ядер, таймер 0.5 ms и реестровые модификации.
+
+### Документация и отчетность
+- [ ] Каждый пункт из `TODO_QUEUE.md` закрыт отметкой `[x]` с соответствующим git-коммитом.
+- [ ] Сформирован подробный отчет `SPRINT_REPORT.md` с бенчмарками, описанием внесенных изменений и анализом устойчивости.
+- [ ] При обнаружении узких мест заполнен `.agent/pitfall_registry.md`.
